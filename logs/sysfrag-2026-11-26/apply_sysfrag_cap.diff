@@ -1,0 +1,34 @@
+--- /root/rocm-pilot/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c.pre-sysfrag	2026-11-26 04:56:55.896744865 +0000
++++ drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c	2026-11-26 14:56:35.330515014 +0000
+@@ -722,6 +722,13 @@
+  *
+  * Returns the first possible fragment for the start and end address.
+  */
++/* BC-250: cap the fragment of system-memory PTEs (-1 = stock). */
++static int bc250_sysmem_frag_max = -1;
++module_param(bc250_sysmem_frag_max, int, 0644);
++MODULE_PARM_DESC(bc250_sysmem_frag_max, "BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only)");
++static int bc250_sysfrag_capped;
++module_param(bc250_sysfrag_capped, int, 0444);
++
+ static void amdgpu_vm_pte_fragment(struct amdgpu_vm_update_params *params,
+ 				   uint64_t start, uint64_t end, uint64_t flags,
+ 				   unsigned int *frag, uint64_t *frag_end)
+@@ -754,6 +761,17 @@
+ 	else
+ 		max_frag = 31;
+ 
++	if (READ_ONCE(bc250_sysmem_frag_max) >= 0 && (flags & AMDGPU_PTE_SYSTEM) &&
++	    params->adev->pdev && params->adev->pdev->device == 0x13FE &&
++	    max_frag > (unsigned int)READ_ONCE(bc250_sysmem_frag_max)) {
++		unsigned int frag_cap = READ_ONCE(bc250_sysmem_frag_max);
++		unsigned int want = min_t(unsigned int, ffs(start) - 1, fls64(end - start) - 1);
++
++		if (!params->pages_addr && want > frag_cap)
++			bc250_sysfrag_capped++;
++		max_frag = frag_cap;
++	}
++
+ 	/* system pages are non continuously */
+ 	if (params->pages_addr) {
+ 		*frag = 0;

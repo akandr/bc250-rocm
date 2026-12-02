@@ -1,0 +1,16 @@
+{"cap": -1, "capped": 0, "temp": 48000, "pid": 1487872, "seed": 1, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.9, "ok": true}
+{"cap": 0, "capped": 21636, "temp": 48000, "pid": 1488024, "seed": 1, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": 0, "capped": 28026, "temp": 49000, "pid": 1488162, "seed": 2, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": -1, "capped": 0, "temp": 50000, "pid": 1488303, "seed": 2, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.3, "ok": true}
+{"cap": -1, "capped": 0, "temp": 50000, "pid": 1488450, "seed": 3, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.4, "ok": true}
+{"cap": 0, "capped": 20531, "temp": 50000, "pid": 1488573, "seed": 3, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": 0, "capped": 13935, "temp": 49000, "pid": 1488738, "seed": 4, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": -1, "capped": 0, "temp": 51000, "pid": 1488857, "seed": 4, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.4, "ok": true}
+{"cap": -1, "capped": 0, "temp": 51000, "pid": 1488997, "seed": 5, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.4, "ok": true}
+{"cap": 0, "capped": 26656, "temp": 51000, "pid": 1489125, "seed": 5, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": 0, "capped": 25188, "temp": 51000, "pid": 1489276, "seed": 6, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": -1, "capped": 0, "temp": 51000, "pid": 1489409, "seed": 6, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.3, "ok": true}
+{"cap": -1, "capped": 0, "temp": 51000, "pid": 1489542, "seed": 7, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.4, "ok": true}
+{"cap": 0, "capped": 21069, "temp": 51000, "pid": 1489696, "seed": 7, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": 0, "capped": 31092, "temp": 51000, "pid": 1489830, "seed": 8, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.5, "ok": true}
+{"cap": -1, "capped": 0, "temp": 52000, "pid": 1489963, "seed": 8, "passes": 5, "forward": true, "batches": 130, "bad": [], "bad_batches": 0, "seconds": 6.4, "ok": true}

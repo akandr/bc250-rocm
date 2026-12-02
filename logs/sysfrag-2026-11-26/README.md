@@ -1,0 +1,184 @@
+# Silent wrong data on host-to-device copies: stale fragment PTEs after a partial SVM unmap, 2026-11-26
+
+Module: this repository's production tree (40-CU unlock, `bc250_flush_pasid_kiq`, runlist flush on unmap and
+map) plus [`scripts/apply_sysfrag_cap.py`](../../scripts/apply_sysfrag_cap.py). Kernel 7.3.4-200.fc44, Fedora 44,
+`amdgpu.bc250_cc_write_mode=3 amdgpu.disable_cu=1.1.3 amdgpu.bc250_flush_pasid_kiq=0
+amdgpu.bc250_flush_by_runlist=3 ttm.pages_limit=4194304 amdgpu.gpu_recovery=0`, navi12 SDMA firmware, ROCm 7.1
+userspace built for gfx1013, PyTorch 2.9.1 from source. A different board from the one the rest of this repository
+measures (1002:13FE, 38 CU, sclk held at 1500 MHz). The module also carried a separate experiment parameter,
+`bc250_mmio_type0`, left at 0 throughout; it is not part of this change. Every arm is a runtime value of
+`amdgpu.bc250_sysmem_frag_max` (or, in [`refrag-diagnostic/`](refrag-diagnostic/), of `amdgpu.bc250_sysmem_refrag`);
+nothing else differs between arms.
+
+## What was wrong
+
+An inference loop that builds a fresh float32 host array per batch (up to 1024 x 1 x 64 x 100 = 26 MB) and copies
+it with `torch.tensor(b, device="cuda")` received wrong input on the GPU for some batches, with no fault and no
+kernel message, on the production settings. Comparing an exact checksum of each batch on the GPU with the host
+array's caught it in 11 of 12 processes. Training losses looked normal and the allocation-reuse checks in this
+repository passed, so nothing showed until outputs were compared byte for byte.
+
+## Why
+
+HIP locks pageable host ranges of about 1 MiB and up for a direct copy; on this kernel that is an SVM range
+registration, and SVM writes **fragment** PTEs wherever the host pages happen to be physically contiguous: one PTE
+field that tells the GPU the whole aligned 2^n-page block is one contiguous run. When glibc gives heap memory back
+and faults it in again, a host page moves to a new frame, and the MMU notifier makes SVM unmap just the pages that
+changed. `svm_range_unmap_from_gpu()` clears only `[start, last]`; the other PTEs of the block are never rewritten
+and keep their old fragment field. A page-table walk through any of those neighbours builds the whole-block
+translation, which sends the remapped pages back to their old frames. No TLB flush can help, because that
+translation is rebuilt from the page table after the flush.
+
+[`pte-trace/timeline.txt`](pte-trace/timeline.txt) is one caught batch, from ftrace (tracepoint
+`amdgpu_vm_update_ptes` with stacks, markers around every copy), for the first wrong page:
+
+1. batch 23: SVM maps 0x55b558200-0x55b55827f as one **fragment 7** block (128 pages, 512 KiB, flags 0x3e7);
+2. batch 25: the MMU notifier fires (`svm_range_cpu_invalidate_pagetables`) and only 0x55b558228-0x55b55822f
+   (8 pages) are cleared (flags 0x180), then `svm_range_unmap_from_gpus` flushes with the runlist rebuild;
+3. batch 29: SVM maps the page again with its new frame as a plain 4 KiB PTE (flags 0x67), flush;
+4. the copy for batch 29 delivers batch 23's bytes for that page. At batch 29, 40 PTEs of the batch-23 block still
+   carry fragment 7.
+
+[`scripts/neighbor_frag.py`](../../scripts/neighbor_frag.py) checks this against the whole trace
+([`pte-trace/neighbor-frag.txt`](pte-trace/neighbor-frag.txt) is its output, and it reproduces byte for byte):
+
+- for each of the 8 sampled wrong chunks of batch 29, the frame a stale neighbour implies for the page (its frame
+  plus the offset) equals that page's frame at batch 23, the batch whose bytes arrived: 8 of 8;
+- all 51 pages of the wrong span lie under such a stale fragment. 29 other pages of the copy are covered too and
+  arrived right, so a stale fragment allows the wrong read but doesn't force it; it depends on which PTE the walk
+  reads first.
+
+Every system-memory map in [`pte-trace/frag-stacks.txt.xz`](pte-trace/frag-stacks.txt.xz) goes
+`svm_range_set_attr -> svm_range_validate_and_map -> svm_range_map_to_gpus -> amdgpu_vm_update_range ->
+amdgpu_vm_ptes_update`, with fragments 1 to 7. Consistent with the above, the runlist rebuild did not help, and
+neither did a type-0 MMIO invalidation of every KFD VMID on every hub (acknowledged, thousands per process). Copies
+by blit kernels (`HSA_ENABLE_SDMA=0`) arrive wrong too. The code involved is generic KFD SVM, not BC-250 specific;
+whether other GPUs hit it is not tested.
+
+An earlier reading of the same trace, in the first post of [akandr/bc250-rocm#2](https://github.com/akandr/bc250-rocm/issues/2),
+blamed a TLB entry that survives the flush. The neighbour check and the intervention below replace it.
+
+## The change and what it does
+
+`amdgpu.bc250_sysmem_frag_max` caps the fragment `amdgpu_vm_pte_fragment()` picks for PTEs with `AMDGPU_PTE_SYSTEM`
+on 0x13FE; -1 (default) is stock, 0 makes every system-memory PTE a 4 KiB entry, so no system-memory PTE claims a
+block. VRAM mappings are not touched. [`apply_sysfrag_cap.diff`](apply_sysfrag_cap.diff) is the change as applied to
+the 7.3.4 tree.
+
+**The shipped check** ([`check-ab/`](check-ab/), [`scripts/sysfrag_ab.sh`](../../scripts/sysfrag_ab.sh) running
+[`scripts/sysfrag_check.py`](../../scripts/sysfrag_check.py): synthetic seeded data shaped like the loop above, 130
+batches a process, a warm-up first, order alternating within pairs):
+
+| `bc250_sysmem_frag_max` | processes with a wrong batch | wrong batches |
+|---|---|---|
+| -1 | 7 of 8 | 86 of 1040 |
+| 0 | 0 of 8 | 0 of 1040 |
+
+No kernel lines during the run. Median time 8.0 s against 6.5 s, but the stock arm's time includes reading back
+and describing its wrong batches, so it is not a speed comparison. With this synthetic data the wrong words did not
+equal any of the eight batches before at the same offsets: the old frame held something else by then.
+
+**The loop that found it** ([`real-loop/`](real-loop/); a small CNN over 24 spectrogram files, the workload and
+data are not included; arms interleaved, one process per trial):
+
+| probe | -1 | cap |
+|---|---|---|
+| exact checksum of each batch on arrival, 5 passes, cap 0 | 11 of 12 processes wrong (1-18 batches each) | 0 of 12 |
+| same, cap 1 | 4 of 8 | 0 of 8 |
+| same, cap 2 | 8 of 8 | 1 of 8 (one batch) |
+| same, cap 4 | 8 of 8 | 7 of 8 |
+| same, cap 6 | 6 of 8 | 6 of 8 |
+| first convolution, GPU against CPU, 5 passes, cap 0 | 5 of 6 wrong | 0 of 6 |
+| 12 repeated inference passes bit-identical, cap 0 | 4 of 6 differ | 0 of 6 |
+
+So 4 and 8 KiB entries are clean on this test, 16 KiB lets one batch through, 64 KiB and up barely help. With cap 0
+only: a 300 s map/unmap churn (912 rounds, 39 GB, every byte checked) and four alias-check seeds were clean.
+Speed at cap 0: the arrival check 8.6-8.9 s in both arms, first-convolution 80 s in both, repeated inference 16.6
+against 16.9 s. A 6,000-step training run per arm gave byte-identical saved weights (sha256 d6804946...); train
+time 210.2 s capped against 202.4 s stock, one pair, so +3.8 % may be noise.
+
+**Without a kernel change**, `GPU_PINNED_MIN_XFER_SIZE=4194304` stops HIP locking pageable memory and copies through
+its own staging buffer: 0 of 4 and 0 of 6 processes wrong on the arrival and first-convolution checks, 3 to 9
+percent slower on these copy-bound loops. It covers only HIP's own copies, not other SVM users.
+
+## The intervention (diagnostic, not a fix)
+
+[`refrag-diagnostic/`](refrag-diagnostic/) tests the mechanism directly.
+[`scripts/apply_neighbour_refrag.py`](../../scripts/apply_neighbour_refrag.py) adds `amdgpu.bc250_sysmem_refrag`
+(0644, default 0): after a system-memory or clearing PTE write, it rewrites the other PTEs of that page table whose
+fragment block overlaps the write, with their fragment field cleared. Addresses and flags stay the same, nothing new
+is flushed, and the cap stays at -1 in both arms. [`refrag-diagnostic/refrag-applied.diff`](refrag-diagnostic/refrag-applied.diff)
+is the change as built. Same synthetic check, one boot, 8 pairs, order alternating
+([`scripts/refrag_ab.sh`](../../scripts/refrag_ab.sh), output in [`refrag-diagnostic/ab1/`](refrag-diagnostic/ab1/)):
+
+| `bc250_sysmem_refrag` | processes with a wrong batch | wrong batches |
+|---|---|---|
+| 0 | 7 of 8 | 116 of 1040 |
+| 1 | 0 of 8 | 0 of 1040 |
+
+With it on, 3,480 to 8,247 neighbour PTEs per process had their fragment cleared. The change only touches the
+neighbours' fragment fields, so those stale fields are enough to cause every wrong batch. One kernel line during
+the run, `clocksource: Watchdog remote CPU 3 read timed out`, which is timekeeping, not amdgpu.
+
+**Do not use it as a fix.** Some fragments here are larger than one page table (> 2 MiB, counted as `wide`: 178 to
+2,924 per process), and it doesn't reach the other tables such a block spans. Its read-modify-write isn't atomic
+against a concurrent update of the same page table. It only covers CPU page-table updates. A real fix belongs where
+the range is known, in the KFD SVM partial unmap/remap: re-fragment what's left of the block so no fragment spans
+the hole. Until then the cap is a correct workaround, at the cost of 4 KiB entries for host memory.
+
+## Validation of the scripts as shipped, 2026-12-02
+
+[`validation-2026-12-02/`](validation-2026-12-02/), same board, the five scripts byte-identical to `scripts/`.
+
+**Build.** A fresh tree from `kernel-7.3.4-200.fc44.src.rpm` with step 1 of this repository's README (its
+`main` at 25a8d2a, duggasco's patch at ae7c30c), then `apply_sysfrag_cap.py`, then `apply_neighbour_refrag.py`
+on top ([`validate-build.sh`](validation-2026-12-02/validate-build.sh), [`build-b.sh`](validation-2026-12-02/build-b.sh),
+output in `build.out` and `buildb.out`). Each script applied, said `already applied` on a second run, and
+`apply_sysfrag_cap.py` refused a copy with a moved anchor (exit 1, file untouched). Both builds: 0 warnings, the new
+parameters in `modinfo`. The freshly built `amdgpu_vm_pt.o` (cap + refrag) has the same `.text`, `.rodata`, `.data`
+and relocations (126 of 126: offset, type, symbol, addend) as the module behind every result above; the source
+differs only in a comment, the parameter description and one variable name
+([`vm_pt.c.running-vs-fresh.diff`](validation-2026-12-02/vm_pt.c.running-vs-fresh.diff), `run.out`).
+
+**The check needs a recent boot.** On the board as it was found, up 5 days with the cap on its command line, the
+stock arm came back clean, so the A/Bs were repeated until the difference was clear:
+
+| board state | `sysfrag_ab.sh`, -1 | 0 | `refrag_ab.sh`, 0 | 1 |
+|---|---|---|---|---|
+| up 5 days, another GPU process running ([`check-ab/`](validation-2026-12-02/check-ab/), [`refrag-ab/`](validation-2026-12-02/refrag-ab/)) | 0 of 8, 0 of 1040 | 0 of 8 | 0 of 8, 0 of 1040 | 0 of 8 |
+| same, 20 passes a process ([`check-long/`](validation-2026-12-02/check-long/)) | 0 of 3, 0 of 1560 | 0 of 3 | | |
+| same, the other GPU process stopped ([`check-ab-nosight/`](validation-2026-12-02/check-ab-nosight/), [`refrag-ab-nosight/`](validation-2026-12-02/refrag-ab-nosight/)) | 0 of 8, 0 of 1040 | 0 of 8 | 0 of 8, 0 of 1040 | 0 of 8 |
+| rebooted without the cap argument, run at once ([`check-ab-freshboot/`](validation-2026-12-02/check-ab-freshboot/), [`refrag-ab-freshboot/`](validation-2026-12-02/refrag-ab-freshboot/)) | **6 of 8, 116 of 1040** | 0 of 8 | **8 of 8, 153 of 1040** | 0 of 8 |
+| rebooted with `amdgpu.bc250_sysmem_frag_max=0`, run at once ([`check-ab-capboot/`](validation-2026-12-02/check-ab-capboot/)) | **7 of 8, 123 of 1040** | 0 of 8 | | |
+
+So the boot argument does not hide it and a second GPU process does not; something that builds up over days of
+uptime does. In the long-uptime runs the cap still changed 14k-31k fragment decisions a process and the refrag still
+cleared stale neighbours, so fragments and partial unmaps still happened; they just stopped producing wrong reads.
+Why is not known. Run `sysfrag_ab.sh` soon after a boot: a clean stock arm on a board that has been up for days does
+not show the board is unaffected. No kernel lines during any run; GPU 48-52 °C.
+
+## What this does not show
+
+One board, one kernel. Why the wrong reads stop after days of uptime is not known. Whether other gfx10.1 parts, or other GPUs whose pageable copies go through SVM with
+fragment PTEs, do the same is not known. The proper fix described above is not built or tested. The cost is
+measured on copy-bound loops only, not on workloads that map large host ranges for long. `llama-bench` was not
+rerun with the cap; its model loads are VRAM and its per-token copies are small, so it is not expected to move, but
+that is not measured.
+
+## Files
+
+| file | what it is |
+|---|---|
+| `apply_sysfrag_cap.diff` | the change, as applied to `amdgpu_vm_pt.c` of 7.3.4 |
+| `check-ab/` | `scripts/sysfrag_ab.sh`, N=8: `trials.jsonl` (one line a process), `summary.txt`, the parameters and kernel command line before, kernel lines during (none) |
+| `real-loop/frag_ab-<cap>.log`, `frag-<cap>-{off,cap}.jsonl` | the arrival check on the original loop, per cap, with the number of fragment decisions the cap changed per process |
+| `real-loop/real_ab.log`, `real-*.jsonl` | first convolution and repeated inference, then churn and alias checks at cap 0 |
+| `real-loop/train_ab.log` | one training run per arm |
+| `pte-trace/caught-trace.txt.xz` | the ftrace capture of the run that caught a wrong batch |
+| `pte-trace/caught.jsonl` | that wrong batch: the host page, its frame now and its frames at earlier copies |
+| `pte-trace/frag-stacks.txt.xz` | stacks of every PTE update in a traced run, with the fragment written |
+| `pte-trace/timeline.txt` | the history of the first wrong page, from the two files above |
+| `pte-trace/neighbor-frag.txt` | `scripts/neighbor_frag.py` on the capture: the stale-neighbour check |
+| `refrag-diagnostic/refrag-applied.diff` | the diagnostic change, as built on top of the cap |
+| `refrag-diagnostic/ab1/` | `scripts/refrag_ab.sh`, N=8, same layout as `check-ab/`, with the refrag counters per process |
+| `validation-2026-12-02/` | the build from a fresh tree and every A/B of the section above; `*.sh` are the drivers that ran them |

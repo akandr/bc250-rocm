@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 VoodooMods LLC
+# Assisted-by: Claude (Anthropic)
+# A/B of the system-memory fragment cap (scripts/apply_sysfrag_cap.py) on one boot: scripts/sysfrag_check.py with
+# amdgpu.bc250_sysmem_frag_max=-1 (stock) and =CAP, N pairs, one fresh process per trial, the order alternating
+# within pairs. A warm-up run first, so MIOpen's one-time tuning of the check's shapes lands in no arm. Stops if the
+# GPU reaches TEMP_MAX millidegrees. Leaves the parameter at its value from before the run.
+#
+# Usage, as root on the board: [N=8] [CAP=0] [PY=python3] [OUT=dir] [TEMP_MAX=80000] scripts/sysfrag_ab.sh
+set -u
+N=${N:-8}; CAP=${CAP:-0}; PY=${PY:-python3}; TEMP_MAX=${TEMP_MAX:-80000}
+HERE=$(cd "$(dirname "$0")" && pwd)
+P=/sys/module/amdgpu/parameters
+[ -e $P/bc250_sysmem_frag_max ] || { echo "amdgpu has no bc250_sysmem_frag_max: build with scripts/apply_sysfrag_cap.py"; exit 2; }
+BOOT=$(cut -c1-8 /proc/sys/kernel/random/boot_id)
+D=${OUT:-logs/sysfrag/ab-cap$CAP-$BOOT}; mkdir -p "$D"; : > "$D/trials.jsonl"
+BEFORE=$(cat $P/bc250_sysmem_frag_max)
+trap 'echo $BEFORE > $P/bc250_sysmem_frag_max' EXIT
+temp() { cat /sys/class/drm/card*/device/hwmon/hwmon*/temp1_input 2>/dev/null | head -1; }
+grep -H . $P/bc250_* $P/gpu_recovery 2>/dev/null | sed "s@$P/@@" > "$D/params.before"
+{ uname -r; cat /proc/cmdline; uptime -s; } >> "$D/params.before"
+dmesg | wc -l > "$D/dmesg.before"
+
+echo "$(date +%T) warm-up"
+echo "$CAP" > $P/bc250_sysmem_frag_max
+SEED=1000 PASSES=1 $PY "$HERE/sysfrag_check.py" > "$D/warmup.json" 2> "$D/warmup.err"
+for i in $(seq 1 "$N"); do
+  if [ $((i % 2)) = 1 ]; then order="-1 $CAP"; else order="$CAP -1"; fi
+  for cap in $order; do
+    t=$(temp); if [ -n "$t" ] && [ "$t" -ge "$TEMP_MAX" ]; then echo "stopped: GPU at $t"; break 2; fi
+    echo "$cap" > $P/bc250_sysmem_frag_max
+    c0=$(cat $P/bc250_sysfrag_capped)
+    line=$(SEED=$i $PY "$HERE/sysfrag_check.py" 2>> "$D/check.err")
+    echo "{\"cap\": $cap, \"capped\": $(( $(cat $P/bc250_sysfrag_capped) - c0 )), \"temp\": ${t:-null}, ${line#\{}" >> "$D/trials.jsonl"
+    echo "$(date +%T) pair $i cap $cap: $(echo "$line" | grep -o '"bad_batches": [0-9]*'), temp ${t:-?}"
+  done
+done
+dmesg | tail -n +$(( $(cat "$D/dmesg.before") + 1 )) > "$D/dmesg.during"
+$PY - "$D/trials.jsonl" <<'PYEOF' | tee "$D/summary.txt"
+import json, sys
+arms = {}
+for l in open(sys.argv[1]):
+    d = json.loads(l)
+    a = arms.setdefault(d["cap"], {"procs": 0, "bad_procs": 0, "bad_batches": 0, "batches": 0, "secs": []})
+    a["procs"] += 1; a["bad_procs"] += not d["ok"]; a["bad_batches"] += d["bad_batches"]
+    a["batches"] += d["batches"]; a["secs"].append(d["seconds"])
+for cap, a in sorted(arms.items()):
+    s = sorted(a["secs"])
+    print("bc250_sysmem_frag_max=%-3s %d of %d processes with a wrong batch, %d of %d batches wrong, median %.1f s"
+          % (cap, a["bad_procs"], a["procs"], a["bad_batches"], a["batches"], s[len(s) // 2]))
+PYEOF
+echo "kernel lines during the run: $(wc -l < "$D/dmesg.during")"

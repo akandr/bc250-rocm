@@ -1,0 +1,17 @@
+== 01:41:28 PR: apply_neighbour_refrag.py on top (twice)
+applied
+already applied
+== 01:41:28 build B (README + cap + refrag)
+warnings/errors in B: 0
+  CC [M]  amdgpu_vm_pt.o
+bc250_flush_by_runlist:BC-250: bitmask, rebuild runlist to invalidate TLB: 1=on unmap, 2=on map (default 0) (int)
+bc250_cc_write_mode:BC-250: 0=off 1=probe-SE0SH0 2=clear-SE0SH0 3=clear-all-SAs 4=probe-all-SAs (int)
+bc250_flush_pasid_kiq:BC-250: 0=flush_pasid_uses_kiq=false (ROCm#6313) (int)
+bc250_sysmem_frag_max:BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only) (int)
+bc250_sysfrag_capped: (int)
+bc250_sysmem_refrag:BC-250 experiment: after a system-memory or clearing PTE write, clear the fragment field of other PTEs whose fragment block overlaps it (0 = off) (int)
+bc250_refrag_calls: (int)
+bc250_refrag_cleared: (int)
+bc250_refrag_skipped: (int)
+bc250_refrag_wide: (int)
+== 01:41:47 BUILD-B DONE

@@ -1,0 +1,8 @@
+{"pid": 10447, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.7, "ok": true}
+{"pid": 10810, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 11163, "passes": 5, "batches": 200, "bad": [{"pass": 1, "batch": 8, "n_in_batch": 1024, "bytes": 26214400, "host_addr_mod4096": 3296, "same_host_addr_as_prev": false, "readback_equals_host": false, "n": 56, "of": 6553600, "runs": 1, "longest_run": 56, "run_lens": [56], "run_start_bytes": [135968], "run_start_mod4096": [800], "first_byte": 135968, "last_byte": 136191, "zeros": 0, "equals_prev_batch_same_offset": 0, "prev_batch_elems_compared": 56, "second_copy_ok": true}], "model": true, "bad_passes": [1], "bad_batches": [8], "seconds": 8.8, "ok": false}
+{"pid": 11470, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 11840, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 12194, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 12502, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 9.0, "ok": true}
+{"pid": 12867, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}

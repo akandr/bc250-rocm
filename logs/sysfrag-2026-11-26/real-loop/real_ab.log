@@ -1,0 +1,30 @@
+05:19:28 conv1 off {'pid': 19685, 'passes': 5, 'batches': 200, 'worst_ok': 4.76837158203125e-07, 'bad_passes': [0, 1, 2, 3, 4], 'bad_batches': [8, 10, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 37, 39], 'seconds': 80.1, 'ok': False}
+05:19:47 val off {'pid': 20817, 'passes': 12, 'n_scores': 24469, 'distinct': 2, 'seconds': 16.6, 'ok': False}
+05:21:09 conv1 cap {'pid': 21058, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 79.9, 'ok': True}
+05:21:28 val cap {'pid': 22061, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.9, 'ok': True}
+05:22:50 conv1 off {'pid': 22301, 'passes': 5, 'batches': 200, 'worst_ok': 4.76837158203125e-07, 'bad_passes': [2, 3, 4], 'bad_batches': [29], 'seconds': 80.5, 'ok': False}
+05:23:09 val off {'pid': 23453, 'passes': 12, 'n_scores': 24469, 'distinct': 3, 'seconds': 16.6, 'ok': False}
+05:24:31 conv1 cap {'pid': 23710, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 79.9, 'ok': True}
+05:24:50 val cap {'pid': 24760, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 17.1, 'ok': True}
+05:26:12 conv1 off {'pid': 25067, 'passes': 5, 'batches': 200, 'worst_ok': 4.76837158203125e-07, 'bad_passes': [0, 4], 'bad_batches': [17, 19, 21], 'seconds': 80.2, 'ok': False}
+05:26:31 val off {'pid': 26121, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.6, 'ok': True}
+05:27:53 conv1 cap {'pid': 26384, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 79.9, 'ok': True}
+05:28:12 val cap {'pid': 27473, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.9, 'ok': True}
+05:29:34 conv1 off {'pid': 27737, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 80.1, 'ok': True}
+05:29:52 val off {'pid': 28777, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.6, 'ok': True}
+05:31:14 conv1 cap {'pid': 29043, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 80.0, 'ok': True}
+05:31:33 val cap {'pid': 30137, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.9, 'ok': True}
+05:32:56 conv1 off {'pid': 30400, 'passes': 5, 'batches': 200, 'worst_ok': 4.76837158203125e-07, 'bad_passes': [1], 'bad_batches': [10], 'seconds': 80.3, 'ok': False}
+05:33:14 val off {'pid': 31461, 'passes': 12, 'n_scores': 24469, 'distinct': 4, 'seconds': 16.6, 'ok': False}
+05:34:37 conv1 cap {'pid': 31759, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 80.2, 'ok': True}
+05:34:56 val cap {'pid': 32824, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.9, 'ok': True}
+05:36:18 conv1 off {'pid': 33067, 'passes': 5, 'batches': 200, 'worst_ok': 4.76837158203125e-07, 'bad_passes': [3], 'bad_batches': [8], 'seconds': 80.2, 'ok': False}
+05:36:37 val off {'pid': 34194, 'passes': 12, 'n_scores': 24469, 'distinct': 3, 'seconds': 16.7, 'ok': False}
+05:37:59 conv1 cap {'pid': 34432, 'passes': 5, 'batches': 200, 'bad': [], 'worst_ok': 4.76837158203125e-07, 'bad_passes': [], 'bad_batches': [], 'seconds': 80.3, 'ok': True}
+05:38:18 val cap {'pid': 35494, 'passes': 12, 'differing': [], 'n_scores': 24469, 'distinct': 1, 'seconds': 16.9, 'ok': True}
+05:43:20 churn cap exit 0 {'seed': 0, 'pid': 35797, 'rounds': 912, 'bad_copy': 0, 'bad_kernel': 0, 'bad_live': 0, 'largest_mb': 508.6, 'seconds': 300.0, 'gb': 39.3, 'ok': True}
+05:44:06 alias cap seed 1 exit 0 {'seed': 1, 'pid': 39652, 'conv_float16_wrong': 0, 'conv_float16_n': 26, 'conv_float16_worst': 0.0003825313178822398, 'conv_float32_wrong': 0, 'conv_float32_n': 26, 'conv_float32_worst': 9.152490179076267e-07, 'alias_bad': 0, 'alias_checks': 197, 's_ok': True, 'seconds': 44.8, 'ok': True}
+05:44:12 alias cap seed 2 exit 0 {'seed': 2, 'pid': 40241, 'conv_float16_wrong': 0, 'conv_float16_n': 26, 'conv_float16_worst': 0.00036060193087905645, 'conv_float32_wrong': 0, 'conv_float32_n': 26, 'conv_float32_worst': 8.833905553728982e-07, 'alias_bad': 0, 'alias_checks': 197, 's_ok': True, 'seconds': 3.7, 'ok': True}
+05:44:17 alias cap seed 3 exit 0 {'seed': 3, 'pid': 40347, 'conv_float16_wrong': 0, 'conv_float16_n': 26, 'conv_float16_worst': 0.0003656242333818227, 'conv_float32_wrong': 0, 'conv_float32_n': 26, 'conv_float32_worst': 9.92284753920103e-07, 'alias_bad': 0, 'alias_checks': 197, 's_ok': True, 'seconds': 3.7, 'ok': True}
+05:44:23 alias cap seed 4 exit 0 {'seed': 4, 'pid': 40453, 'conv_float16_wrong': 0, 'conv_float16_n': 26, 'conv_float16_worst': 0.00035887499689124525, 'conv_float32_wrong': 0, 'conv_float32_n': 26, 'conv_float32_worst': 9.743504278958426e-07, 'alias_bad': 0, 'alias_checks': 197, 's_ok': True, 'seconds': 3.8, 'ok': True}
+REAL-AB DONE 49000

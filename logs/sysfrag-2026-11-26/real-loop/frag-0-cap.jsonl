@@ -1,0 +1,12 @@
+{"pid": 2820, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 3192, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 3557, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 3929, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.7, "ok": true}
+{"pid": 4286, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 4647, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 5012, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 5382, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 5728, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.6, "ok": true}
+{"pid": 6098, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 6469, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.9, "ok": true}
+{"pid": 6820, "passes": 5, "batches": 200, "bad": [], "model": true, "bad_passes": [], "bad_batches": [], "seconds": 8.8, "ok": true}
