@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 VoodooMods LLC
 # Assisted-by: Claude (Anthropic)
 # A/B of the system-memory fragment cap (scripts/apply_sysfrag_cap.py) on one boot: scripts/sysfrag_check.py with
 # amdgpu.bc250_sysmem_frag_max=-1 (stock) and =CAP, N pairs, one fresh process per trial, the order alternating
