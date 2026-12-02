@@ -1,0 +1,2 @@
+bc250_sysmem_frag_max=-1  0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.3 s
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.5 s

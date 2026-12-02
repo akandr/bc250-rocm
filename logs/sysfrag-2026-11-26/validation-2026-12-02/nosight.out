@@ -1,0 +1,15 @@
+== 01:55:34 stop sight
+time="2026-12-02T01:55:54Z" level=warning msg="StopSignal SIGTERM failed to stop container lw-sight-test in 20 seconds, resorting to SIGKILL"
+kfd holders listed above (none = alone)
+== 01:55:55 sysfrag_ab.sh N=8
+01:58:24 pair 8 cap -1: "bad_batches": 0, temp 51000
+bc250_sysmem_frag_max=-1  0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.3 s
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.5 s
+kernel lines during the run: 0
+== 01:58:24 refrag_ab.sh N=8 (cap -1 for it)
+02:00:54 pair 8 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+bc250_sysmem_refrag=0 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.3 s, neighbours cleared 0, skipped 0, wide 0
+bc250_sysmem_refrag=1 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.6 s, neighbours cleared 9874, skipped 0, wide 466
+kernel lines during the run: 0
+cap 0 refrag 0
+sight restarted: Up Less than a second

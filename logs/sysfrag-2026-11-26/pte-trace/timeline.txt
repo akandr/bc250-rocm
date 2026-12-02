@@ -1,0 +1,64 @@
+event seq 29 page 0x55b558228 pfn now 3277516 pfn history [[6, 1354493], [11, 1285160], [23, 1152552]]
+9845.530071 MARK PB copy seq=22 lo=0x55b55a755600 hi=0x55b55c055600
+9845.530802 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.534345 MARK PB checked seq=22 bad=0
+9845.580024 kfd_bc250_flush_by_runlist               <-kfd_ioctl_map_memory_to_gpu
+9845.645050 MARK PB copy seq=23 lo=0x55b55810d5d0 hi=0x55b5582e85d0
+9845.645274 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.645323 PTE  0x55b558200-0x55b558280 flags=0x3e7 incr=4096 -> no dst (len 32)
+9845.645328 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.645476 kgd2kfd_quiesce_mm                       <-svm_range_evict.isra.0
+9845.645476 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9845.645517 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9845.645540 kfd_bc250_flush_by_runlist               <-svm_range_unmap_from_gpus
+9845.647174 PTE  0x55b558200-0x55b558280 flags=0x3e7 incr=4096 -> no dst (len 32)
+9845.647178 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.647179 kgd2kfd_resume_mm                        <-svm_range_restore_work
+9845.647552 MARK PB checked seq=23 bad=0
+9845.648723 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.648759 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.648787 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.650002 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.650042 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.650068 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.678535 MARK PB copy seq=24 lo=0x55b55a868600 hi=0x55b55c168600
+9845.679324 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.682819 MARK PB checked seq=24 bad=0
+9845.728410 kfd_bc250_flush_by_runlist               <-kfd_ioctl_map_memory_to_gpu
+9845.793158 MARK PB copy seq=25 lo=0x55b55809cdd0 hi=0x55b5582075d0
+9845.793441 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9845.793449 PTE  0x55b558228-0x55b558230 flags=0x180 incr=4096 -> frame 0
+9845.793465 kfd_bc250_flush_by_runlist               <-svm_range_unmap_from_gpus
+9845.793504 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9845.793529 kfd_bc250_flush_by_runlist               <-svm_range_unmap_from_gpus
+9845.795092 MARK PB checked seq=25 bad=0
+9845.796141 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.796181 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.796212 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.797439 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.797479 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.797505 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.825497 MARK PB copy seq=26 lo=0x55b55a787600 hi=0x55b55c087600
+9845.826212 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.829937 MARK PB checked seq=26 bad=0
+9845.875608 kfd_bc250_flush_by_runlist               <-kfd_ioctl_map_memory_to_gpu
+9845.940387 MARK PB copy seq=27 lo=0x55b5580a95d0 hi=0x55b5582205d0
+9845.940671 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9845.940703 kfd_bc250_flush_by_runlist               <-svm_range_unmap_from_gpus
+9845.942288 MARK PB checked seq=27 bad=0
+9845.943324 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.943363 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.943391 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.944611 kfd_ioctl_unmap_memory_from_gpu          <-kfd_ioctl
+9845.944649 kfd_bc250_flush_by_runlist               <-kfd_ioctl_unmap_memory_from_gpu
+9845.944676 kfd_ioctl_free_memory_of_gpu             <-kfd_ioctl
+9845.972614 MARK PB copy seq=28 lo=0x55b55a7a0600 hi=0x55b55c0a0600
+9845.973335 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9845.976815 MARK PB checked seq=28 bad=0
+9846.022504 kfd_bc250_flush_by_runlist               <-kfd_ioctl_map_memory_to_gpu
+9846.087558 MARK PB copy seq=29 lo=0x55b5580d51d0 hi=0x55b558277dd0
+9846.087747 PTE  0x55b558228-0x55b558240 flags=0x67 incr=4096 -> frame 3277516
+9846.087754 kfd_bc250_flush_by_runlist               <-svm_range_map_to_gpus
+9846.087956 svm_range_cpu_invalidate_pagetables      <-__mmu_notifier_invalidate_range_start
+9846.087978 kfd_bc250_flush_by_runlist               <-svm_range_unmap_from_gpus
+9846.089546 MARK PB checked seq=29 bad=1

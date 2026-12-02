@@ -1,0 +1,83 @@
+--- /root/rocm-pilot/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c.pre-refrag	2026-11-26 17:15:31.290165032 +0000
++++ /root/rocm-pilot/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c	2026-11-26 17:15:31.303925368 +0000
+@@ -789,6 +789,71 @@
+ 	}
+ }
+ 
++static int bc250_sysmem_refrag;
++module_param(bc250_sysmem_refrag, int, 0644);
++MODULE_PARM_DESC(bc250_sysmem_refrag, "BC-250 experiment: after a system-memory or clearing PTE write, clear the fragment field of other PTEs whose fragment block overlaps it (0 = off)");
++static int bc250_refrag_calls;
++module_param(bc250_refrag_calls, int, 0444);
++static int bc250_refrag_cleared;
++module_param(bc250_refrag_cleared, int, 0444);
++static int bc250_refrag_skipped;
++module_param(bc250_refrag_skipped, int, 0444);
++static int bc250_refrag_wide;
++module_param(bc250_refrag_wide, int, 0444);
++
++static void bc250_refrag_neighbours(struct amdgpu_vm_update_params *params,
++				    struct amdgpu_bo *pt, unsigned int level,
++				    unsigned int idx, unsigned int nptes,
++				    uint64_t flags)
++{
++	struct amdgpu_device *adev = params->adev;
++	u8 __iomem *base;
++	unsigned int n, j;
++
++	if (!READ_ONCE(bc250_sysmem_refrag) || level != AMDGPU_VM_PTB ||
++	    !adev->pdev || adev->pdev->device != 0x13FE)
++		return;
++	if ((flags & AMDGPU_PTE_VALID) && !(flags & AMDGPU_PTE_SYSTEM))
++		return;
++	if (!params->vm->use_cpu_for_update || !amdgpu_bo_kptr(pt)) {
++		bc250_refrag_skipped++;
++		return;
++	}
++	n = amdgpu_vm_pt_num_entries(adev, level);
++	if (idx >= n)
++		return;
++	nptes = min(nptes, n - idx);
++	bc250_refrag_calls++;
++	base = (u8 __iomem *)amdgpu_bo_kptr(pt);
++	for (j = 0; j < n; j++) {
++		unsigned long long lo, hi;
++		unsigned int f;
++		u64 pte;
++
++		if (j >= idx && j < idx + nptes)
++			continue;
++		pte = readq(base + j * 8);
++		f = (pte >> 7) & 0x1f;
++		if (!f)
++			continue;
++		if ((pte & AMDGPU_PTE_VALID) && !(pte & AMDGPU_PTE_SYSTEM))
++			continue;
++		if ((1ULL << f) >= n) {
++			if ((1ULL << f) > n)
++				bc250_refrag_wide++;
++			lo = 0;
++			hi = n;
++		} else {
++			lo = j & ~((1U << f) - 1);
++			hi = lo + (1U << f);
++		}
++		if (lo < idx + nptes && idx < hi) {
++			writeq(pte & ~AMDGPU_PTE_FRAG(0x1fULL), base + j * 8);
++			bc250_refrag_cleared++;
++		}
++	}
++}
++
+ /**
+  * amdgpu_vm_ptes_update - make sure that page tables are valid
+  *
+@@ -917,6 +982,8 @@
+ 			amdgpu_vm_pte_update_flags(params, to_amdgpu_bo_vm(pt),
+ 						   cursor.level, pe_start, dst,
+ 						   nptes, incr, upd_flags);
++			bc250_refrag_neighbours(params, pt, cursor.level,
++						pe_start / 8, nptes, upd_flags);
+ 
+ 			pe_start += nptes * 8;
+ 			dst += nptes * incr;

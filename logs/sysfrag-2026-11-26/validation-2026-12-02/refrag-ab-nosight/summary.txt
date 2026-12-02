@@ -1,0 +1,2 @@
+bc250_sysmem_refrag=0 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.3 s, neighbours cleared 0, skipped 0, wide 0
+bc250_sysmem_refrag=1 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.6 s, neighbours cleared 9874, skipped 0, wide 466

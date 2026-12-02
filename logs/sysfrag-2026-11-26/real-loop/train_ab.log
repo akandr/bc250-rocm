@@ -1,0 +1,3 @@
+05:49:42 cap exit 0 capped=25408 {'validation_window_ap': 0.9492, 'validation_window_f1': 0.8941, 'best_step': 2500, 'wall_s': 228.2, 'train_s': 210.2, 'validate_s': 18.0, 'sha256': 'd6804946446ff054286bee53098e7562f4e080097f8c38925c32b401c7883f65'}
+05:53:27 off exit 0 capped=0 {'validation_window_ap': 0.9492, 'validation_window_f1': 0.8941, 'best_step': 2500, 'wall_s': 220.1, 'train_s': 202.4, 'validate_s': 17.7, 'sha256': 'd6804946446ff054286bee53098e7562f4e080097f8c38925c32b401c7883f65'}
+TRAIN-AB DONE 51000
