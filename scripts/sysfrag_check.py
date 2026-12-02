@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 VoodooMods LLC
 # Assisted-by: Claude (Anthropic)
 """Does each host-to-device copy arrive intact? One process, a few seconds; exit 1 if any batch arrived wrong.
 

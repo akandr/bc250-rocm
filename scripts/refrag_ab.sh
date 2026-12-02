@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (c) 2026 VoodooMods LLC
 # Assisted-by: Claude (Anthropic)
 # DIAGNOSTIC ONLY: A/B of the neighbour-refrag experiment (scripts/apply_neighbour_refrag.py, not a fix) on one
 # boot: scripts/sysfrag_check.py with amdgpu.bc250_sysmem_refrag=0 (stock) and =1, the fragment cap at -1 (stock)

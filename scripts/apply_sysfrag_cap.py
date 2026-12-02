@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-# Copyright (c) 2026 VoodooMods LLC
 # Assisted-by: Claude (Anthropic)
 """Add the bc250_sysmem_frag_max module parameter to amdgpu_vm_pt.c of a kernel tree.
 

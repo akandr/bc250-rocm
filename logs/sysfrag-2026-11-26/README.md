@@ -128,7 +128,7 @@ the hole. Until then the cap is a correct workaround, at the cost of 4 KiB entri
 
 ## Validation of the scripts as shipped, 2026-12-02
 
-[`validation-2026-12-02/`](validation-2026-12-02/), same board, the five scripts byte-identical to `scripts/`.
+[`validation-2026-12-02/`](validation-2026-12-02/), same board, the five scripts identical to `scripts/` apart from a copyright comment line removed afterwards.
 
 **Build.** A fresh tree from `kernel-7.3.4-200.fc44.src.rpm` with step 1 of this repository's README (its
 `main` at 25a8d2a, duggasco's patch at ae7c30c), then `apply_sysfrag_cap.py`, then `apply_neighbour_refrag.py`

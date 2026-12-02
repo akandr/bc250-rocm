@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-# Copyright (c) 2026 VoodooMods LLC
 # Assisted-by: Claude (Anthropic)
 """DIAGNOSTIC ONLY, NOT A FIX: do not build this into a module you rely on. The workaround is
 apply_sysfrag_cap.py with amdgpu.bc250_sysmem_frag_max=0.
