@@ -1,0 +1,42 @@
+plant exit 1
+19:12:22 warm-up
+19:12:41 pair 1 cap -1: "bad_batches": 0, temp 51000
+19:12:54 pair 1 cap 0: "bad_batches": 0, temp 51000
+19:13:07 pair 2 cap 0: "bad_batches": 0, temp 50000
+19:13:21 pair 2 cap -1: "bad_batches": 1, temp 50000
+19:13:34 pair 3 cap -1: "bad_batches": 12, temp 50000
+19:13:47 pair 3 cap 0: "bad_batches": 0, temp 50000
+19:14:00 pair 4 cap 0: "bad_batches": 0, temp 50000
+19:14:13 pair 4 cap -1: "bad_batches": 0, temp 50000
+19:14:26 pair 5 cap -1: "bad_batches": 3, temp 51000
+19:14:40 pair 5 cap 0: "bad_batches": 0, temp 51000
+19:14:53 pair 6 cap 0: "bad_batches": 0, temp 51000
+19:15:06 pair 6 cap -1: "bad_batches": 1, temp 51000
+19:15:19 pair 7 cap -1: "bad_batches": 0, temp 50000
+19:15:33 pair 7 cap 0: "bad_batches": 0, temp 51000
+19:15:46 pair 8 cap 0: "bad_batches": 0, temp 50000
+19:15:59 pair 8 cap -1: "bad_batches": 0, temp 51000
+bc250_sysmem_frag_max=-1  4 of 8 processes with a wrong batch, 17 of 1040 batches wrong, median 10.7 s; device-to-host: 3 processes / 9 copies wrong, canaries hit in 1 processes (1 hits)
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 10.7 s; device-to-host: 0 processes / 0 copies wrong, canaries hit in 0 processes (0 hits)
+kernel lines during the run: 0
+19:15:59 warm-up
+19:16:13 pair 1 cap -1: "bad_batches": 0, temp 50000
+19:16:22 pair 1 cap 0: "bad_batches": 0, temp 51000
+19:16:31 pair 2 cap 0: "bad_batches": 0, temp 51000
+19:16:42 pair 2 cap -1: "bad_batches": 20, temp 51000
+19:16:51 pair 3 cap -1: "bad_batches": 6, temp 51000
+19:17:00 pair 3 cap 0: "bad_batches": 0, temp 51000
+19:17:09 pair 4 cap 0: "bad_batches": 0, temp 51000
+19:17:20 pair 4 cap -1: "bad_batches": 16, temp 51000
+19:17:31 pair 5 cap -1: "bad_batches": 20, temp 50000
+19:17:40 pair 5 cap 0: "bad_batches": 0, temp 50000
+19:17:49 pair 6 cap 0: "bad_batches": 0, temp 50000
+19:18:00 pair 6 cap -1: "bad_batches": 20, temp 50000
+19:18:11 pair 7 cap -1: "bad_batches": 18, temp 50000
+19:18:20 pair 7 cap 0: "bad_batches": 0, temp 50000
+19:18:28 pair 8 cap 0: "bad_batches": 0, temp 51000
+19:18:39 pair 8 cap -1: "bad_batches": 20, temp 50000
+bc250_sysmem_frag_max=-1  7 of 8 processes with a wrong batch, 120 of 1040 batches wrong, median 8.6 s
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.3 s
+kernel lines during the run: 0
+SHIP-DONE

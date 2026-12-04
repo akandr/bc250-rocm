@@ -1,0 +1,2 @@
+{"pass": 1, "batch": 15, "copy": 41, "bytes": 24780800, "missing_words": 59616, "first_byte": 88192, "zeros": 0, "other_signature": 13728, "signature_copies_back": [0], "signature_same_offset": 0, "canary_words": 0, "event": "d2h_bad"}
+{"pass": 1, "batch": 21, "event": "h2d_bad"}
