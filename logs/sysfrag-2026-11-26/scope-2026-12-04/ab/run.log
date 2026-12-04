@@ -1,0 +1,68 @@
+17:31:58 booted 2026-12-04 17:31:33, up 24.84 s, 48000
+17:31:58 part 1: synthetic check, warm-up then 8 rounds
+17:34:13 p1 1 off capped 0 "bad_batches": 16
+17:34:22 p1 1 s0 capped 7626 "bad_batches": 0
+17:34:31 p1 1 s1 capped 3239 "bad_batches": 0
+17:34:40 p1 2 s1 capped 3685 "bad_batches": 0
+17:34:49 p1 2 off capped 0 "bad_batches": 0
+17:34:58 p1 2 s0 capped 13330 "bad_batches": 0
+17:35:07 p1 3 s0 capped 9413 "bad_batches": 0
+17:35:15 p1 3 s1 capped 2980 "bad_batches": 0
+17:35:24 p1 3 off capped 0 "bad_batches": 0
+17:35:34 p1 4 off capped 0 "bad_batches": 4
+17:35:43 p1 4 s0 capped 10740 "bad_batches": 0
+17:35:52 p1 4 s1 capped 3184 "bad_batches": 0
+17:36:00 p1 5 s1 capped 3261 "bad_batches": 0
+17:36:12 p1 5 off capped 0 "bad_batches": 20
+17:36:21 p1 5 s0 capped 14095 "bad_batches": 0
+17:36:30 p1 6 s0 capped 11236 "bad_batches": 0
+17:36:38 p1 6 s1 capped 2484 "bad_batches": 0
+17:36:47 p1 6 off capped 0 "bad_batches": 0
+17:36:58 p1 7 off capped 0 "bad_batches": 20
+17:37:07 p1 7 s0 capped 10129 "bad_batches": 0
+17:37:16 p1 7 s1 capped 2873 "bad_batches": 0
+17:37:25 p1 8 s1 capped 2276 "bad_batches": 0
+17:37:35 p1 8 off capped 0 "bad_batches": 10
+17:37:44 p1 8 s0 capped 18154 "bad_batches": 0
+17:37:44 part 2: input_truth, warm-up then 8 rounds
+17:38:48 p2 1 off capped 0 bad 0 secs 8.3
+17:38:58 p2 1 s0 capped 10380 bad 0 secs 8.6
+17:39:09 p2 1 s1 capped 2465 bad 0 secs 8.4
+17:39:19 p2 2 s1 capped 1268 bad 0 secs 8.4
+17:39:30 p2 2 off capped 0 bad 12 secs 8.6
+17:39:40 p2 2 s0 capped 10048 bad 0 secs 8.6
+17:39:51 p2 3 s0 capped 10098 bad 0 secs 8.6
+17:40:01 p2 3 s1 capped 1210 bad 0 secs 8.4
+17:40:11 p2 3 off capped 0 
+17:40:21 p2 4 off capped 0 bad 1 secs 8.7
+17:40:32 p2 4 s0 capped 9833 bad 0 secs 8.6
+17:40:43 p2 4 s1 capped 3702 bad 0 secs 8.7
+17:40:53 p2 5 s1 capped 1455 bad 0 secs 8.4
+17:41:04 p2 5 off capped 0 bad 12 secs 8.6
+17:41:15 p2 5 s0 capped 10763 bad 0 secs 8.8
+17:41:25 p2 6 s0 capped 9805 bad 0 secs 8.6
+17:41:36 p2 6 s1 capped 1125 bad 0 secs 8.4
+17:41:47 p2 6 off capped 0 bad 26 secs 9.0
+17:41:58 p2 7 off capped 0 bad 16 secs 9.3
+17:42:09 p2 7 s0 capped 11924 bad 0 secs 8.6
+17:42:19 p2 7 s1 capped 3044 bad 0 secs 8.4
+17:42:30 p2 8 s1 capped 5152 bad 0 secs 8.5
+17:42:41 p2 8 off capped 0 bad 14 secs 8.8
+17:42:51 p2 8 s0 capped 14361 bad 0 secs 8.7
+17:42:51 part 3: conv1_truth + val_repeat, 4 rounds
+17:44:32 p3 1 off capped 0 conv1 "ok": false "seconds": 80.1 val "distinct": 2 "seconds": 16.5
+17:46:13 p3 1 s0 capped 274542 conv1 "ok": true "seconds": 79.8 val "distinct": 1 "seconds": 16.9
+17:47:54 p3 1 s1 capped 393470 conv1 "ok": true "seconds": 80.0 val "distinct": 1 "seconds": 17.0
+17:49:34 p3 2 s1 capped 413940 conv1 "ok": true "seconds": 80.0 val "distinct": 1 "seconds": 16.6
+17:51:15 p3 2 off capped 0 conv1 "ok": false "seconds": 80.0 val "distinct": 2 "seconds": 16.5
+17:52:56 p3 2 s0 capped 480661 conv1 "ok": true "seconds": 80.1 val "distinct": 1 "seconds": 16.9
+17:54:37 p3 3 s0 capped 400572 conv1 "ok": true "seconds": 79.9 val "distinct": 1 "seconds": 16.9
+17:56:19 p3 3 s1 capped 406582 conv1 "ok": true "seconds": 79.9 val "distinct": 1 "seconds": 18.1
+17:58:00 p3 3 off capped 0 conv1 "ok": false "seconds": 80.2 val "distinct": 2 "seconds": 17.1
+17:59:41 p3 4 off capped 0 conv1 "ok": false "seconds": 79.9 val "distinct": 2 "seconds": 16.5
+18:01:22 p3 4 s0 capped 418890 conv1 "ok": true "seconds": 80.0 val "distinct": 1 "seconds": 16.9
+18:03:02 p3 4 s1 capped 363734 conv1 "ok": true "seconds": 79.8 val "distinct": 1 "seconds": 16.6
+18:03:02 part 4: training, s1 then off
+18:06:53 p4 s1 exit 0 capped 16419 {'validation_window_ap': 0.9492, 'validation_window_f1': 0.8941, 'best_step': 2500, 'train_s': 208.1, 'sha256': 'd6804946446ff054286bee53098e7562f4e080097f8c38925c32b401c7883f65'}
+18:10:37 p4 off exit 0 capped 0 {'validation_window_ap': 0.9492, 'validation_window_f1': 0.8941, 'best_step': 2500, 'train_s': 202.4, 'sha256': 'd6804946446ff054286bee53098e7562f4e080097f8c38925c32b401c7883f65'}
+18:10:37 kernel lines during the run: 1; SCOPE-AB DONE 51000
