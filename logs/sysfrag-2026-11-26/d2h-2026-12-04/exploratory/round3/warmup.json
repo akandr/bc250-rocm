@@ -1,0 +1,1 @@
+{"pid": 11412, "seed": 1000, "passes": 1, "forward": true, "batches": 26, "h2d_bad": 0, "d2h_copies": 26, "d2h_bad": [], "canary_hits": [], "canary_mb": 64, "d2h_bad_copies": 0, "canary_hit_count": 0, "canary_signature_words": 0, "seconds": 3.3, "ok": true}

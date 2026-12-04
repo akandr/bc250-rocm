@@ -3,12 +3,14 @@
 # Assisted-by: Claude (Anthropic)
 """Add the bc250_sysmem_frag_max and bc250_sysmem_frag_scope module parameters to the amdgpu VM code of a kernel tree.
 
-On the BC-250, host-to-device copies of pageable memory can arrive silently wrong, with no fault and no kernel
-message (logs/sysfrag-2026-11-26/). SVM maps physically contiguous host pages with fragment PTEs (one PTE that
+On the BC-250, host-to-device copies of pageable memory can arrive silently wrong, and device-to-host copies can
+write part of their data into other memory of the process, with no fault and no kernel message
+(logs/sysfrag-2026-11-26/). SVM maps physically contiguous host pages with fragment PTEs (one PTE that
 claims a 2^n-page block). When part of such a block is unmapped and remapped, only that part's PTEs are rewritten;
 the other PTEs of the block keep their old fragment field, so a page-table walk through any of them builds the
-whole-block translation and sends the remapped pages to their old frames. A TLB flush cannot help, because the
-translation is rebuilt from the page table. With no fragment on system-memory PTEs, no PTE claims a block.
+whole-block translation and sends the remapped pages' reads and writes to their old frames. A TLB flush cannot
+help, because the translation is rebuilt from the page table. With no fragment on system-memory PTEs, no PTE claims
+a block.
 
 This caps the fragment that amdgpu_vm_pte_fragment() picks for PTEs with AMDGPU_PTE_SYSTEM on PCI device 0x13FE.
 bc250_sysmem_frag_max: default -1 = stock behaviour, so amdgpu.bc250_sysmem_frag_max=0 on the kernel command line

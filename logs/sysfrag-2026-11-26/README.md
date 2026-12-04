@@ -1,4 +1,4 @@
-# Silent wrong data on host-to-device copies: stale fragment PTEs after a partial SVM unmap, 2026-11-26
+# Silent wrong data on pageable copies, both ways: stale fragment PTEs after a partial SVM unmap, 2026-11-26
 
 Module: this repository's production tree (40-CU unlock, `bc250_flush_pasid_kiq`, runlist flush on unmap and
 map) plus [`scripts/apply_sysfrag_cap.py`](../../scripts/apply_sysfrag_cap.py). Kernel 7.3.4-200.fc44, Fedora 44,
@@ -18,6 +18,12 @@ kernel message, on the production settings. Comparing an exact checksum of each 
 array's caught it in 11 of 12 processes. Training losses looked normal and the allocation-reuse checks in this
 repository passed, so nothing showed until outputs were compared byte for byte.
 
+The same stale translation misdirects copies the other way too (found 2026-12-04, [below](#device-to-host-copies-2026-12-04)):
+a device-to-host copy into pageable memory writes part of its data to old frames, so the destination keeps stale
+bytes on those pages and the data lands in other memory of the process, including another live allocation. In glibc's
+heap that is memory corruption, which is what the one `corrupted double-linked list` abort in the scope test was
+most likely hit by.
+
 ## Why
 
 HIP locks pageable host ranges of about 1 MiB and up for a direct copy; on this kernel that is an SVM range
@@ -27,7 +33,9 @@ and faults it in again, a host page moves to a new frame, and the MMU notifier m
 changed. `svm_range_unmap_from_gpu()` clears only `[start, last]`; the other PTEs of the block are never rewritten
 and keep their old fragment field. A page-table walk through any of those neighbours builds the whole-block
 translation, which sends the remapped pages back to their old frames. No TLB flush can help, because that
-translation is rebuilt from the page table after the flush.
+translation is rebuilt from the page table after the flush. The translation serves writes as well as reads: a
+device-to-host copy through a stale neighbour writes the page's data to its old frame, which by then may belong to
+other memory.
 
 [`pte-trace/timeline.txt`](pte-trace/timeline.txt) is one caught batch, from ftrace (tracepoint
 `amdgpu_vm_update_ptes` with stacks, markers around every copy), for the first wrong page:
@@ -203,8 +211,8 @@ against 202.4 s stock, one pair, as on 26 Nov). Their host memory reaches the GP
 still covers; the gain is for workloads whose host memory is in buffer objects, as on akandr's board.
 
 One stock-arm process of the arrival check aborted with glibc's `corrupted double-linked list` before it wrote its
-result, so that arm has 7 results. No capped process aborted and the kernel logged nothing then. Why it aborted is not
-known. The one kernel line during the run is `clocksource: Watchdog remote CPU 11 read timed out` (timekeeping).
+result, so that arm has 7 results. No capped process aborted and the kernel logged nothing then. The device-to-host
+test below is the likely cause: misdirected GPU writes into the process's heap. That abort itself was not traced. The one kernel line during the run is `clocksource: Watchdog remote CPU 11 read timed out` (timekeeping).
 
 **As shipped.** [`scripts/apply_sysfrag_cap.py`](../../scripts/apply_sysfrag_cap.py) now adds both parameters, with
 `bc250_sysmem_frag_scope` defaulting to 1, so the boot arguments stay `amdgpu.bc250_sysmem_frag_max=0` and `=0` on
@@ -222,6 +230,53 @@ Booted with that module and run at once, `sysfrag_ab.sh` as shipped with the sco
 
 No kernel lines during the run.
 
+## Device-to-host copies, 2026-12-04
+
+The `corrupted double-linked list` abort above came from a stock-arm process with no kernel message, which is what a
+GPU write into the process's own heap would look like. [`scripts/sysfrag_d2h_check.py`](../../scripts/sysfrag_d2h_check.py)
+looks for such writes. It runs the host-to-device loop of `sysfrag_check.py`, and after each batch copies a GPU tensor
+the size of the batch into a fresh pageable host array (`torch.from_numpy(dst).copy_(g)`). Every int64 word of that
+tensor names its copy and its word index, so a word found anywhere says where it was meant to go. A 64 MB pool of
+canary arrays, part of it freed and reallocated after every batch, is checked after every copy. `PLANT=1` checks the
+detector itself: it plants 8 words of an earlier copy in a canary and 2 missing words in a destination, and the result
+reports exactly those ([`plant.json`](d2h-2026-12-04/shipped/plant.json)).
+
+Same board and module D, booted with `amdgpu.bc250_sysmem_frag_max=0` (the stock arm sets -1), all on one boot, the
+runs starting 0.5 to 41 minutes after it. Arms alternate within pairs, one process a trial, a warm-up first:
+
+| run | stock: processes with any wrong copy | stock: device-to-host copies wrong | stock: canary hits | cap 0 |
+|---|---|---|---|---|
+| round 1, the first version of the check ([`exploratory/`](d2h-2026-12-04/exploratory/)), 8 pairs | 4 of 8 | 3, in 3 processes | 0 | 0 of 8 |
+| round 2, 512 MB of canaries, 4 pairs | 2 of 4 (host-to-device only) | 0 | 0 | 0 of 4 |
+| round 3, 8 pairs | 4 of 8 | 18, in 4 processes | 4, in 1 process: 3,200 words of the copy just made | 0 of 8 |
+| `sysfrag_ab.sh` with `CHECK=scripts/sysfrag_d2h_check.py`, page fields by array index ([`ab-d2h-first-fields/`](d2h-2026-12-04/shipped/ab-d2h-first-fields/)) | 4 of 8, 17 of 1040 batches | 9, in 3 processes | 1, in 1 process: 4,608 words of the copy just made | 0 of 8 |
+| the same, as shipped (page fields by address, [`ab-d2h/`](d2h-2026-12-04/shipped/ab-d2h/)) | 4 of 8, 17 of 1040 batches | 5, in 2 processes | 0 | 0 of 8 |
+
+Over the five runs: a wrong device-to-host copy in 12 of 36 stock processes, a canary hit in 2, and nothing wrong in
+any of the 36 capped processes. No process died and the kernel logged nothing. The host-to-device check as shipped ran
+on the same boot ([`ab-h2d/`](d2h-2026-12-04/shipped/ab-h2d/)): 7 of 8 processes / 120 of 1040 batches wrong stock, 0
+of 8 capped. A btrfs scrub after the runs found no errors.
+
+What a wrong device-to-host copy looks like, in every event logged:
+
+- part of the destination is not written: wrong words on 6 to 162 of its pages per wrong copy. What is there instead is
+  never zeros or canary words but float32 values in the batches' range: old host-to-device batch data. The destinations
+  are in glibc's heap (the arrays start 368, 512, 1088 or 3024 bytes into their first page, not at 16 as in a mapping of
+  their own), on memory that held earlier batches;
+- the missing pages' data turns up on other pages of the same destination, up to about 42 pages away, and always from the copy
+  just made. As measured by address in the shipped run, every such word sits at the offset within its page where it was
+  meant to go (512 of 512 and 1,024 of 1,024 words). Some missing pages' data was found nowhere this process watches;
+- in two processes the data landed in a canary: a separate, live allocation.
+
+So the stale whole-block translation misdirects the GPU's writes page by page, keeping the offset within the page, to
+the frames the remapped pages had before. By then those frames back other memory of the process: the kernel handed
+them out again as glibc's heap was faulted back in. A
+device-to-host copy into pageable memory on a stock module can therefore overwrite unrelated heap data, and nothing
+keeps it off malloc's own chunk headers, which is how a `corrupted double-linked list` abort would follow. Earlier versions
+of these fields counted pages by array index. Arrays in the heap don't start on a page boundary, so those runs' in-page
+comparisons for canaries mean nothing ([`ab-d2h-first-fields/`](d2h-2026-12-04/shipped/ab-d2h-first-fields/), rounds
+1-3). Their counts of missing words, copies and canary hits are unaffected.
+
 ## What this does not show
 
 Two boards, two kernels (7.3.4 here, 7.2.5 on akandr's). Why the wrong reads stop after days of uptime is not known.
@@ -230,7 +285,10 @@ known. The proper fix described above is not built or tested. The cost is measur
 workloads that map large host ranges for long. The scoped cap leaves buffer-object mappings at stock fragments; the
 reasoning above says they don't leave stale fragments, and no wrong batch came from them here, but no test targets a
 split BO mapping (graphics userspace replacing part of a mapping, sparse binding) directly. llama-bench was measured
-on akandr's board only.
+on akandr's board only. The device-to-host test watches only its own process's memory. A misdirected write could
+also land on a frame that has gone back to the kernel or to another process; whether it does is not shown, and the
+scrubs after the runs only say the filesystem is intact. The test ran on one board, and the abort in the scope test
+was not traced to a specific write.
 
 ## Files
 
@@ -252,3 +310,7 @@ on akandr's board only.
 | `scope-2026-12-04/apply_sysfrag_scope.py`, `apply_sysfrag_scope.diff`, `build-c.*` | akandr's scope script as posted, the change it made on top of the cap, and the build of module C |
 | `scope-2026-12-04/scope_ab.sh`, `ab/` | the three-arm test: `run.log`, one JSON line a process per part (`p1` synthetic, `p2` arrival, `p3` convolution + inference), parameters before, kernel lines during |
 | `scope-2026-12-04/build-d.*`, `apply_sysfrag_cap-final.diff`, `check-ab-final/` | the shipped script on both trees, the change it makes, and `sysfrag_ab.sh` as shipped on that module |
+| `d2h-2026-12-04/exploratory/` | the first device-to-host check (`d2h_check.py`) and its driver (`d2h_ab.sh`, which records a process that dies), rounds 1-3 (`run.log`, `trials.jsonl`, each trial's stderr events, parameters before, kernel lines during), and its planted self-test |
+| `d2h-2026-12-04/shipped/ab-d2h/`, `plant.*`, `run2.*` | `scripts/sysfrag_ab.sh` with `CHECK=scripts/sysfrag_d2h_check.py` and the self-test, both as shipped (same sha256 as this commit); events per trial in `check.err` |
+| `d2h-2026-12-04/shipped/ab-d2h-first-fields/`, `ab-h2d/`, `plant-first-fields.*`, `run.*` | the run before the page fields used addresses, and the host-to-device check as shipped. `sysfrag_ab.sh` differed then only in the summary's wording, and `summary.txt` was regenerated with the final one |
+| `d2h-2026-12-04/shipped/scrub*.out` | btrfs scrub after each set: no errors |

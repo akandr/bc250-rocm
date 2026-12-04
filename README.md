@@ -114,13 +114,15 @@ the bare probe returned wrong elements with no error on all eight boots tested, 
 on, and with the rebuild on map and unmap it was correct on all ten
 ([`logs/hws-fullcheck-2026-10-22/`](logs/hws-fullcheck-2026-10-22/), [`logs/probe-dispatch-2026-10-22/`](logs/probe-dispatch-2026-10-22/)).
 The fragment cap is VoodooMods': without it, host-to-device copies of pageable memory arrive silently wrong for
-some batches, because a partial SVM unmap leaves the rest of a fragment block's PTEs claiming the whole block
+some batches, and device-to-host copies write part of their data into other memory of the process, because a
+partial SVM unmap leaves the rest of a fragment block's PTEs claiming the whole block
 ([`logs/sysfrag-2026-11-26/`](logs/sysfrag-2026-11-26/)); `=0` writes host memory as plain 4 KiB entries.
 akandr's `bc250_sysmem_frag_scope` (default 1) limits that to the KFD SVM path, where the partial unmaps happen,
 so buffer objects in GTT such as llama.cpp's model weights keep their fragments and their speed; `=0` caps every
 system-memory mapping ([`logs/sysfrag-2026-11-26/scope-2026-12-04/`](logs/sysfrag-2026-11-26/scope-2026-12-04/)).
-[`scripts/sysfrag_ab.sh`](scripts/sysfrag_ab.sh) checks it on a running board in about three minutes; run it
-soon after a boot, since on a board up for days the stock arm came back clean.
+[`scripts/sysfrag_ab.sh`](scripts/sysfrag_ab.sh) checks it on a running board in about three minutes
+(`CHECK=scripts/sysfrag_d2h_check.py` checks the write direction too); run it soon after a boot, since on a board
+up for days the stock arm came back clean.
 Each script refuses to run if its anchor has moved. When porting, note
 that the 40-CU hunk belongs inside the definition of `gfx_v10_0_get_cu_info`, not its forward
 declaration, or the board boots at 24 CU. Then build the module alone against the installed
@@ -1227,7 +1229,7 @@ limits to work within.
 | A GPU reset takes the host down: MODE1 and MODE2 have no implementation on this chip and report success anyway | `amdgpu.gpu_recovery=0`; after a fault, reboot | open ([`logs/reset-smu-gc-2026-09-14/`](logs/reset-smu-gc-2026-09-14/), [`logs/reset-honest-2026-09-15/`](logs/reset-honest-2026-09-15/)) |
 | A rare GPU page fault under sustained load escalates to a preemption timeout, after which the GPU is unusable until a reboot while still enumerating normally ([`logs/fault-usability-2026-08-24/`](logs/fault-usability-2026-08-24/)); Vulkan on the same board kept working | reboot | open: it ended two Fedora 43 soaks after about 190 and 254 rounds ([`logs/soak-crash-2026-08-20/`](logs/soak-crash-2026-08-20/)), did not appear in 152 rounds on kernel 7.2.5, and was caught once more under deep-context decode, with no reset and the host up ([`logs/fault-caught-2026-09-22/`](logs/fault-caught-2026-09-22/)) |
 | Freed and reallocated GPU memory faults without the runlist flush, and without it the bare probe also returns wrong elements silently | `amdgpu.bc250_flush_by_runlist=3` | worked around in the module; verified again on Fedora 44 (on: clean, off: faults), and for the probe in 19 boots ([`logs/hws-fullcheck-2026-10-22/`](logs/hws-fullcheck-2026-10-22/), [`logs/probe-dispatch-2026-10-22/`](logs/probe-dispatch-2026-10-22/)) |
-| Host-to-device copies of pageable memory arrive silently wrong for some batches: a partial SVM unmap clears only part of a fragment block, and the block's other PTEs keep claiming all of it, so the GPU reads the remapped pages' old frames; no flush helps | `amdgpu.bc250_sysmem_frag_max=0` (or, without the module change, `GPU_PINNED_MIN_XFER_SIZE=4194304`, for HIP's own copies only) | worked around in the module, two boards; the cap covers only the SVM path by default (`bc250_sysmem_frag_scope=1`), so GTT buffer objects keep their speed; the fix belongs in KFD SVM's partial unmap. [`scripts/sysfrag_ab.sh`](scripts/sysfrag_ab.sh) shows it only soon after a boot ([`logs/sysfrag-2026-11-26/`](logs/sysfrag-2026-11-26/)) |
+| Copies of pageable memory go silently wrong both ways: host-to-device batches arrive with old data, and device-to-host copies write part of their data to old frames, which can belong to another live allocation (heap corruption: a `corrupted double-linked list` abort). A partial SVM unmap clears only part of a fragment block, and the block's other PTEs keep claiming all of it, so the GPU reads and writes the remapped pages' old frames; no flush helps | `amdgpu.bc250_sysmem_frag_max=0` (or, without the module change, `GPU_PINNED_MIN_XFER_SIZE=4194304`, for HIP's own copies only) | worked around in the module, two boards; the cap covers only the SVM path by default (`bc250_sysmem_frag_scope=1`), so GTT buffer objects keep their speed; the fix belongs in KFD SVM's partial unmap. [`scripts/sysfrag_ab.sh`](scripts/sysfrag_ab.sh) shows it only soon after a boot, `CHECK=scripts/sysfrag_d2h_check.py` for the write direction ([`logs/sysfrag-2026-11-26/`](logs/sysfrag-2026-11-26/)) |
 | PASID TLB flush covers nothing under hardware scheduling | `amdgpu.bc250_flush_pasid_kiq=0` | worked around in the module |
 | Software scheduler wedges sustained compute | leave `sched_policy` unset | understood |
 | rocBLAS and PyTorch ship no gfx1013 kernels | build them ([step 4](#4-native-gfx1013-rocblas-711)) | not upstream at the time of writing; [rocm-libraries PR #8838](https://github.com/ROCm/rocm-libraries/pull/8838) proposes the rocBLAS half, so check its current state before trusting this line |

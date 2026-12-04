@@ -1,0 +1,2 @@
+{"copy": 5, "missing_words": 2, "zeros": 2, "planted": true, "event": "d2h_bad"}
+{"pass": 0, "batch": 5, "after_copy": 5, "canary": 20, "changed_words": 8, "first_byte": 8000, "signature_words": 8, "signature_copies_back": [2], "signature_same_page_offset": 8, "pages": 1, "zeros": 0, "sample": ["0xd2000003000003e8", "0xd2000003000003e9", "0xd2000003000003ea", "0xd2000003000003eb"], "event": "canary_hit"}

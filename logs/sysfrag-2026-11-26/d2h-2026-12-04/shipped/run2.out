@@ -1,0 +1,22 @@
+plant exit 1
+19:22:40 warm-up
+19:22:59 pair 1 cap -1: "bad_batches": 0, temp 50000
+19:23:12 pair 1 cap 0: "bad_batches": 0, temp 50000
+19:23:25 pair 2 cap 0: "bad_batches": 0, temp 51000
+19:23:38 pair 2 cap -1: "bad_batches": 10, temp 51000
+19:23:52 pair 3 cap -1: "bad_batches": 5, temp 50000
+19:24:05 pair 3 cap 0: "bad_batches": 0, temp 51000
+19:24:18 pair 4 cap 0: "bad_batches": 0, temp 51000
+19:24:32 pair 4 cap -1: "bad_batches": 0, temp 50000
+19:24:45 pair 5 cap -1: "bad_batches": 0, temp 50000
+19:24:58 pair 5 cap 0: "bad_batches": 0, temp 50000
+19:25:11 pair 6 cap 0: "bad_batches": 0, temp 51000
+19:25:24 pair 6 cap -1: "bad_batches": 0, temp 50000
+19:25:38 pair 7 cap -1: "bad_batches": 1, temp 50000
+19:25:51 pair 7 cap 0: "bad_batches": 0, temp 51000
+19:26:04 pair 8 cap 0: "bad_batches": 0, temp 51000
+19:26:17 pair 8 cap -1: "bad_batches": 1, temp 50000
+bc250_sysmem_frag_max=-1  4 of 8 processes with a wrong batch, 17 of 1040 batches wrong, median 10.7 s; device-to-host copies wrong in 2 of 8 processes (5 copies), canaries hit in 0 of 8 (0 hits)
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 10.7 s; device-to-host copies wrong in 0 of 8 processes (0 copies), canaries hit in 0 of 8 (0 hits)
+kernel lines during the run: 0
+SHIP2-DONE

@@ -1,0 +1,6 @@
+{"pass": 0, "batch": 8, "event": "h2d_bad"}
+{"pass": 0, "batch": 9, "copy": 9, "bytes": 16281600, "missing_words": 47456, "first_byte": 133312, "zeros": 0, "other_signature": 10080, "signature_copies_back": [0], "signature_same_offset": 0, "canary_words": 0, "event": "d2h_bad"}
+{"pass": 0, "batch": 14, "event": "h2d_bad"}
+{"pass": 1, "batch": 17, "event": "h2d_bad"}
+{"pass": 2, "batch": 8, "event": "h2d_bad"}
+{"pass": 3, "batch": 7, "event": "h2d_bad"}
