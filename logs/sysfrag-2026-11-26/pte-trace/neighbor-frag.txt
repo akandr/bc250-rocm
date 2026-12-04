@@ -1,0 +1,11 @@
+bad batch seq 29 copy at 9846.087558
+page 0x55b558228 own (9846.087747, 0, 1, 3277516) | old frame [1152552, 23] | stale neighbours 40 (frags [7]) imply [1152552] -> MATCH old
+page 0x55b55822a own (9846.087747, 0, 1, 3277514) | old frame [1152554, 23] | stale neighbours 40 (frags [7]) imply [1152554] -> MATCH old
+page 0x55b55822d own (9846.087747, 0, 1, 2912722) | old frame [1152557, 23] | stale neighbours 40 (frags [7]) imply [1152557] -> MATCH old
+page 0x55b55822f own (9846.087747, 0, 1, 2912720) | old frame [1152559, 23] | stale neighbours 40 (frags [7]) imply [1152559] -> MATCH old
+page 0x55b558239 own (9846.087747, 0, 1, 3296470) | old frame [1152569, 23] | stale neighbours 40 (frags [7]) imply [1152569] -> MATCH old
+page 0x55b55823e own (9846.087747, 0, 1, 3296465) | old frame [1152574, 23] | stale neighbours 40 (frags [7]) imply [1152574] -> MATCH old
+page 0x55b558241 own (9846.08779, 0, 1, 2912727) | old frame [1152577, 23] | stale neighbours 40 (frags [7]) imply [1152577] -> MATCH old
+page 0x55b558245 own (9846.087791, 2, 1, 1988246) | old frame [1152581, 23] | stale neighbours 40 (frags [7]) imply [1152581] -> MATCH old
+copied pages 419 | covered by a stale neighbour fragment 80 | of those inside the wrong span 51 | wrong span pages 51 | wrong chunks 84 (~21 pages)
+covered pages outside the wrong span: ['0x55b55825b', '0x55b55825c', '0x55b55825d', '0x55b55825e', '0x55b55825f', '0x55b558260', '0x55b558261', '0x55b558262', '0x55b558263', '0x55b558264', '0x55b558265', '0x55b558266', '0x55b558267', '0x55b558268', '0x55b558269', '0x55b55826a', '0x55b55826b', '0x55b55826c', '0x55b55826d', '0x55b55826e']

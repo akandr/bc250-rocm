@@ -1,0 +1,19 @@
+18:53:44 booted 2026-12-04 18:41:30, up 734.35 s, 50000
+18:53:50 warm-up exit 0
+18:54:04 pair 1 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:54:17 pair 1 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:54:30 pair 2 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:54:43 pair 2 cap -1 exit 1 "h2d_bad": 1 "d2h_bad_copies": 3 "canary_hit_count": 0 "canary_signature_words": 0  
+18:54:56 pair 3 cap -1 exit 1 "h2d_bad": 11 "d2h_bad_copies": 13 "canary_hit_count": 4 "canary_signature_words": 3200  
+18:55:09 pair 3 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:55:23 pair 4 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:55:36 pair 4 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:55:49 pair 5 cap -1 exit 1 "h2d_bad": 1 "d2h_bad_copies": 1 "canary_hit_count": 0 "canary_signature_words": 0  
+18:56:02 pair 5 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:56:15 pair 6 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:56:28 pair 6 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:56:42 pair 7 cap -1 exit 1 "h2d_bad": 2 "d2h_bad_copies": 1 "canary_hit_count": 0 "canary_signature_words": 0  
+18:56:55 pair 7 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:57:08 pair 8 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:57:21 pair 8 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:57:21 kernel lines during the run: 0; D2H-AB DONE 50000

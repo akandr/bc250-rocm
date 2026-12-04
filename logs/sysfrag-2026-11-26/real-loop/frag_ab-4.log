@@ -1,0 +1,17 @@
+05:05:38 off capped=0 bad 23 secs 8.8
+05:05:49 cap capped=8783 bad 14 secs 9.0
+05:06:00 off capped=0 bad 14 secs 8.9
+05:06:11 cap capped=8924 bad 12 secs 9.1
+05:06:22 off capped=0 bad 8 secs 9.0
+05:06:33 cap capped=9185 bad 17 secs 9.0
+05:06:44 off capped=0 bad 12 secs 8.6
+05:06:55 cap capped=9286 bad 15 secs 8.9
+05:07:06 off capped=0 bad 18 secs 9.0
+05:07:17 cap capped=9308 bad 13 secs 8.8
+05:07:27 off capped=0 bad 12 secs 8.7
+05:07:38 cap capped=8917 bad 1 secs 8.6
+05:07:49 off capped=0 bad 14 secs 8.8
+05:08:00 cap capped=9522 bad 0 secs 8.8
+05:08:11 off capped=0 bad 14 secs 8.8
+05:08:22 cap capped=10075 bad 9 secs 9.2
+FRAG-AB DONE

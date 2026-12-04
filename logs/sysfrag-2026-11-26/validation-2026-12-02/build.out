@@ -1,0 +1,26 @@
+== 01:34:59 fresh tree from /root/rocm-pilot/kernel-7.3.4-200.fc44.src.rpm
+bc250-rocm 25a8d2a 2026-11-08 23:18:26 +0100
+40cu ae7c30c 2026-06-24 16:34:20 +0000
+== 01:35:11 README step 1
+applied
+patching tree: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdkfd
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.c
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdkfd/kfd_device_queue_manager.h
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdkfd/kfd_chardev.c
+all done
+  patched: kfd_device_queue_manager.c
+  patched: kfd_device_queue_manager.h
+  patched: kfd_chardev.c
+  patched: kfd_svm.c
+all done
+== 01:35:11 PR: apply_sysfrag_cap.py (twice: second must say already applied)
+applied
+already applied
+== 01:35:11 moved-anchor refusal on a scratch copy
+anchor found 0 times in amdgpu_vm_pt.c: '\tif (params->adev->asic_type < CHIP_VEGA10)\n\t\tmax_frag = params->adev-'
+port by hand
+exit 1
+scratch file untouched
+== 01:35:11 build A (README + cap) against 7.3.4-200.fc44.x86_64
+  CC [M]  amdgpu_vf_error.o
+modinfo: ERROR: Module /root/sysfrag-validate/amdgpu.ko.A not found.

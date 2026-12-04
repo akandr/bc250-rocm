@@ -1,0 +1,42 @@
+--- /root/sysfrag-validate/scope/vm.h.before	2026-12-04 17:26:53.687667805 +0000
++++ /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.h	2026-12-04 17:26:53.704239505 +0000
+@@ -298,6 +298,9 @@
+ 	 */
+ 	dma_addr_t *pages_addr;
+ 
++	/* BC-250 experiment: update made without a TTM resource (KFD SVM) */
++	bool bc250_no_res;
++
+ 	/**
+ 	 * @job: job to used for hw submission
+ 	 */
+--- /root/sysfrag-validate/scope/vm.c.before	2026-12-04 17:26:53.689667842 +0000
++++ /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c	2026-12-04 17:26:53.704864063 +0000
+@@ -1165,6 +1165,7 @@
+ 	params.vm = vm;
+ 	params.immediate = immediate;
+ 	params.pages_addr = pages_addr;
++	params.bc250_no_res = !res;
+ 	params.unlocked = unlocked;
+ 	params.needs_flush = flush_tlb;
+ 	params.override_pte = allow_override && adev->gmc.override_pte;
+--- /root/sysfrag-validate/vm_pt.c.cap	2026-12-02 01:35:11.563694274 +0000
++++ /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c	2026-12-04 17:26:53.706352385 +0000
+@@ -727,6 +727,9 @@
+ module_param(bc250_sysmem_frag_max, int, 0644);
+ MODULE_PARM_DESC(bc250_sysmem_frag_max, "BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only)");
+ static int bc250_sysfrag_capped;
++static int bc250_sysmem_frag_scope;
++module_param(bc250_sysmem_frag_scope, int, 0644);
++MODULE_PARM_DESC(bc250_sysmem_frag_scope, "BC-250 experiment: 0 = cap all system-memory PTEs, 1 = only updates without a TTM resource (SVM)");
+ module_param(bc250_sysfrag_capped, int, 0444);
+ 
+ static void amdgpu_vm_pte_fragment(struct amdgpu_vm_update_params *params,
+@@ -762,6 +765,7 @@
+ 		max_frag = 31;
+ 
+ 	if (READ_ONCE(bc250_sysmem_frag_max) >= 0 && (flags & AMDGPU_PTE_SYSTEM) &&
++	    (!READ_ONCE(bc250_sysmem_frag_scope) || params->bc250_no_res) &&
+ 	    params->adev->pdev && params->adev->pdev->device == 0x13FE &&
+ 	    max_frag > (unsigned int)READ_ONCE(bc250_sysmem_frag_max)) {
+ 		unsigned int frag_cap = READ_ONCE(bc250_sysmem_frag_max);

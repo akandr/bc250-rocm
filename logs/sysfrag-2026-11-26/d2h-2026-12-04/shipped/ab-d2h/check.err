@@ -1,0 +1,33 @@
+# pair 1 cap -1
+# pair 1 cap 0
+# pair 2 cap 0
+# pair 2 cap -1
+{"pass": 3, "batch": 2, "copy": 80, "event": "h2d_bad"}
+{"pass": 3, "batch": 3, "copy": 81, "event": "h2d_bad"}
+{"pass": 3, "batch": 4, "copy": 82, "event": "h2d_bad"}
+{"pass": 3, "batch": 7, "copy": 85, "event": "h2d_bad"}
+{"pass": 3, "batch": 8, "copy": 86, "event": "h2d_bad"}
+{"pass": 3, "batch": 22, "copy": 100, "bytes": 7680000, "array_page_offset": 368, "missing_words": 5120, "first_byte": 818832, "zeros": 0, "other_signature": 0, "signature_copies_back": [], "signature_same_offset": 0, "signature_same_page_offset": 0, "signature_offset_unknown": 0, "signature_page_shift": [], "found_on_pages": 0, "missing_pages": 10, "missing_page_starts": [200, 201, 202, 203, 204, 205, 206, 207, 208, 209], "canary_words": 0, "unaccounted_words": 5120, "unaccounted_float32_in_batch_range": 7029, "unaccounted_sample": ["0x3f2ce000bf80c000", "0xbf2fa0003fca2000", "0x3f7080003f782000", "0xbec10000bf2b0000", "0xbefaa0003eada000", "0x3f04a0003f416000"], "event": "d2h_bad"}
+{"pass": 4, "batch": 3, "copy": 107, "bytes": 20300800, "array_page_offset": 1088, "missing_words": 5632, "first_byte": 5165248, "zeros": 0, "other_signature": 512, "signature_copies_back": [0], "signature_same_offset": 0, "signature_same_page_offset": 512, "signature_offset_unknown": 0, "signature_page_shift": [-5, -4, -2, 3, 4], "found_on_pages": 1, "missing_pages": 12, "missing_page_starts": [1261, 1262, 1265, 1266, 1267, 1268, 1269, 1270, 1271, 1272, 1273, 1274], "canary_words": 0, "unaccounted_words": 5120, "unaccounted_float32_in_batch_range": 7084, "unaccounted_sample": ["0x3f630000bfacc000", "0xbf80e000c006c000", "0x3ea9c0003fb1e000", "0xbfc44000bf048000", "0xbeb360003f450000", "0x3da58000bf5c6000"], "event": "d2h_bad"}
+{"pass": 4, "batch": 4, "copy": 108, "event": "h2d_bad"}
+{"pass": 4, "batch": 9, "copy": 113, "bytes": 16281600, "array_page_offset": 3024, "missing_words": 5504, "first_byte": 341040, "zeros": 0, "other_signature": 1024, "signature_copies_back": [0], "signature_same_offset": 0, "signature_same_page_offset": 1024, "signature_offset_unknown": 0, "signature_page_shift": [-5, -2, -1, 5, 6], "found_on_pages": 3, "missing_pages": 14, "missing_page_starts": [84, 86, 87, 88, 90, 91, 92, 93, 94, 95, 96, 97], "canary_words": 0, "unaccounted_words": 4480, "unaccounted_float32_in_batch_range": 8412, "unaccounted_sample": ["0xb58e3885adbb2ed6", "0xc17730edb82a32b7", "0x3adcbcc3bd702fca", "0x3c14ba1ea527b627", "0x32d1c0ce314e34c5", "0xb2f5acc63e203c18"], "event": "d2h_bad"}
+{"pass": 4, "batch": 15, "copy": 119, "event": "h2d_bad"}
+# pair 3 cap -1
+{"pass": 0, "batch": 8, "copy": 8, "event": "h2d_bad"}
+{"pass": 0, "batch": 9, "copy": 9, "bytes": 16281600, "array_page_offset": 512, "missing_words": 3072, "first_byte": 134656, "zeros": 0, "other_signature": 0, "signature_copies_back": [], "signature_same_offset": 0, "signature_same_page_offset": 0, "signature_offset_unknown": 0, "signature_page_shift": [], "found_on_pages": 0, "missing_pages": 6, "missing_page_starts": [33, 34, 35, 36, 37, 38], "canary_words": 0, "unaccounted_words": 3072, "unaccounted_float32_in_batch_range": 4246, "unaccounted_sample": ["0x3e12a000bf450000", "0x3e528000bf844000", "0xbf81a0003dfa0000", "0x3e7b6000bea8e000", "0x40282000400c8000", "0x3e5ac000bfb5c000"], "event": "d2h_bad"}
+{"pass": 0, "batch": 14, "copy": 14, "event": "h2d_bad"}
+{"pass": 1, "batch": 25, "copy": 51, "bytes": 12390400, "array_page_offset": 512, "missing_words": 3072, "first_byte": 134656, "zeros": 0, "other_signature": 0, "signature_copies_back": [], "signature_same_offset": 0, "signature_same_page_offset": 0, "signature_offset_unknown": 0, "signature_page_shift": [], "found_on_pages": 0, "missing_pages": 6, "missing_page_starts": [33, 34, 35, 36, 37, 38], "canary_words": 0, "unaccounted_words": 3072, "unaccounted_float32_in_batch_range": 4161, "unaccounted_sample": ["0xbf3040003fe7a000", "0xbd8be000bee0c000", "0x3ea2c000bf56e000", "0xbf6e80003f416000", "0x3fbd4000bf28a000", "0x3ffa00003f890000"], "event": "d2h_bad"}
+{"pass": 2, "batch": 4, "copy": 56, "event": "h2d_bad"}
+# pair 3 cap 0
+# pair 4 cap 0
+# pair 4 cap -1
+# pair 5 cap -1
+# pair 5 cap 0
+# pair 6 cap 0
+# pair 6 cap -1
+# pair 7 cap -1
+{"pass": 3, "batch": 23, "copy": 101, "event": "h2d_bad"}
+# pair 7 cap 0
+# pair 8 cap 0
+# pair 8 cap -1
+{"pass": 4, "batch": 16, "copy": 120, "event": "h2d_bad"}

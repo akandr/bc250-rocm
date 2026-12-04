@@ -1,0 +1,11 @@
+18:48:43 booted 2026-12-04 18:41:30, up 432.87 s, 50000
+18:48:53 warm-up exit 0
+18:49:25 pair 1 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:49:57 pair 1 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:50:29 pair 2 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:51:01 pair 2 cap -1 exit 1 "h2d_bad": 2 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:51:33 pair 3 cap -1 exit 1 "h2d_bad": 2 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:52:05 pair 3 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:52:38 pair 4 cap 0 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:53:10 pair 4 cap -1 exit 0 "h2d_bad": 0 "d2h_bad_copies": 0 "canary_hit_count": 0 "canary_signature_words": 0  
+18:53:10 kernel lines during the run: 0; D2H-AB DONE 50000

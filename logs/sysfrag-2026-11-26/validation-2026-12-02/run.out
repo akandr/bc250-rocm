@@ -1,0 +1,89 @@
+== 01:42:06 is the installed module the one loaded, and built from the running tree?
+cat: /sys/module/amdgpu/srcversion: No such file or directory
+loaded srcversion    
+installed srcversion 
+installed sha  8ea69a83defbbd2b  running tree amdgpu.ko 8ea69a83defbbd2b
+== 01:42:06 source: fresh tree (README + PR scripts) vs running tree, amdgpu_vm_pt.c
+diff lines: 10
+-/* BC-250 experiment: cap the fragment of system-memory PTEs (-1 = unchanged). */
++/* BC-250: cap the fragment of system-memory PTEs (-1 = stock). */
+-MODULE_PARM_DESC(bc250_sysmem_frag_max, "BC-250 experiment: cap the PTE fragment of system-memory mappings (-1 = unchanged, 0 = 4 KiB entries only)");
++MODULE_PARM_DESC(bc250_sysmem_frag_max, "BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only)");
+-		unsigned int cap = READ_ONCE(bc250_sysmem_frag_max);
++		unsigned int frag_cap = READ_ONCE(bc250_sysmem_frag_max);
+-		if (!params->pages_addr && want > cap)
++		if (!params->pages_addr && want > frag_cap)
+-		max_frag = cap;
++		max_frag = frag_cap;
+== 01:42:06 object code: amdgpu_vm_pt.o, running tree vs fresh build B (cap + refrag)
+.text running 044a1e20308dd5f7 fresh 044a1e20308dd5f7 SAME
+.rodata running 85276fe958ec9590 fresh 85276fe958ec9590 SAME
+.data running a037e524e84c269a fresh a037e524e84c269a SAME
+.bss running e3b0c44298fc1c14 fresh e3b0c44298fc1c14 SAME
+.rela.text running 2eb4fd8ecd621fcd fresh 489b3be51a97086a DIFFERENT
+fresh A params:
+bc250_flush_by_runlist:BC-250: bitmask, rebuild runlist to invalidate TLB: 1=on unmap, 2=on map (default 0) (int)
+bc250_cc_write_mode:BC-250: 0=off 1=probe-SE0SH0 2=clear-SE0SH0 3=clear-all-SAs 4=probe-all-SAs (int)
+bc250_flush_pasid_kiq:BC-250: 0=flush_pasid_uses_kiq=false (ROCm#6313) (int)
+bc250_sysmem_frag_max:BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only) (int)
+bc250_sysfrag_capped: (int)
+fresh B params:
+bc250_flush_by_runlist:BC-250: bitmask, rebuild runlist to invalidate TLB: 1=on unmap, 2=on map (default 0) (int)
+bc250_cc_write_mode:BC-250: 0=off 1=probe-SE0SH0 2=clear-SE0SH0 3=clear-all-SAs 4=probe-all-SAs (int)
+bc250_flush_pasid_kiq:BC-250: 0=flush_pasid_uses_kiq=false (ROCm#6313) (int)
+bc250_sysmem_frag_max:BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only) (int)
+bc250_sysfrag_capped: (int)
+bc250_sysmem_refrag:BC-250 experiment: after a system-memory or clearing PTE write, clear the fragment field of other PTEs whose fragment block overlaps it (0 = off) (int)
+bc250_refrag_calls: (int)
+bc250_refrag_cleared: (int)
+bc250_refrag_skipped: (int)
+bc250_refrag_wide: (int)
+running params:
+bc250_sysmem_frag_max:0
+bc250_sysmem_refrag:0
+amdgpu.bc250_sysmem_frag_max=0
+== 01:42:06 sysfrag_ab.sh as shipped (N=8, CAP=0)
+01:42:06 warm-up
+01:42:24 pair 1 cap -1: "bad_batches": 0, temp 48000
+01:42:33 pair 1 cap 0: "bad_batches": 0, temp 48000
+01:42:42 pair 2 cap 0: "bad_batches": 0, temp 49000
+01:42:51 pair 2 cap -1: "bad_batches": 0, temp 50000
+01:43:00 pair 3 cap -1: "bad_batches": 0, temp 50000
+01:43:09 pair 3 cap 0: "bad_batches": 0, temp 50000
+01:43:18 pair 4 cap 0: "bad_batches": 0, temp 49000
+01:43:27 pair 4 cap -1: "bad_batches": 0, temp 51000
+01:43:36 pair 5 cap -1: "bad_batches": 0, temp 51000
+01:43:45 pair 5 cap 0: "bad_batches": 0, temp 51000
+01:43:54 pair 6 cap 0: "bad_batches": 0, temp 51000
+01:44:03 pair 6 cap -1: "bad_batches": 0, temp 51000
+01:44:12 pair 7 cap -1: "bad_batches": 0, temp 51000
+01:44:21 pair 7 cap 0: "bad_batches": 0, temp 51000
+01:44:30 pair 8 cap 0: "bad_batches": 0, temp 51000
+01:44:39 pair 8 cap -1: "bad_batches": 0, temp 52000
+bc250_sysmem_frag_max=-1  0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.4 s
+bc250_sysmem_frag_max=0   0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.5 s
+kernel lines during the run: 0
+cap after run: 0
+== 01:44:39 refrag_ab.sh as shipped (N=8), cap set to -1 for it and back to 0 after
+01:44:39 warm-up
+01:44:54 pair 1 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:45:05 pair 1 refrag 1: "bad_batches": 0, cleared 3702, temp 51000
+01:45:15 pair 2 refrag 1: "bad_batches": 0, cleared 1096, temp 51000
+01:45:24 pair 2 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:45:33 pair 3 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:45:45 pair 3 refrag 1: "bad_batches": 0, cleared 7379, temp 51000
+01:45:56 pair 4 refrag 1: "bad_batches": 0, cleared 7474, temp 51000
+01:46:05 pair 4 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:46:14 pair 5 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:46:25 pair 5 refrag 1: "bad_batches": 0, cleared 5638, temp 51000
+01:46:37 pair 6 refrag 1: "bad_batches": 0, cleared 6672, temp 51000
+01:46:46 pair 6 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:46:55 pair 7 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+01:47:07 pair 7 refrag 1: "bad_batches": 0, cleared 4337, temp 51000
+01:47:18 pair 8 refrag 1: "bad_batches": 0, cleared 5498, temp 51000
+01:47:27 pair 8 refrag 0: "bad_batches": 0, cleared 0, temp 51000
+bc250_sysmem_refrag=0 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 6.4 s, neighbours cleared 0, skipped 0, wide 0
+bc250_sysmem_refrag=1 0 of 8 processes with a wrong batch, 0 of 1040 batches wrong, median 7.9 s, neighbours cleared 41796, skipped 0, wide 9119
+kernel lines during the run: 0
+cap after run: 0, refrag after run: 0
+== 01:47:27 VALIDATE-RUN DONE

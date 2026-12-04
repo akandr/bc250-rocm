@@ -1,0 +1,6 @@
+{"pid": 21058, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 79.9, "ok": true}
+{"pid": 23710, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 79.9, "ok": true}
+{"pid": 26384, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 79.9, "ok": true}
+{"pid": 29043, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 80.0, "ok": true}
+{"pid": 31759, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 80.2, "ok": true}
+{"pid": 34432, "passes": 5, "batches": 200, "bad": [], "worst_ok": 4.76837158203125e-07, "bad_passes": [], "bad_batches": [], "seconds": 80.3, "ok": true}

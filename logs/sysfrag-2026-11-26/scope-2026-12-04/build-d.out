@@ -1,0 +1,16 @@
+== 18:11:19 upgrade path: tree with the first cap
+applied (4 of 6 steps; the rest were already there)
+already applied
+== 18:11:19 fresh path: README only
+applied
+already applied
+amdgpu_vm_pt.c: fresh == upgraded
+amdgpu_vm.h: fresh == upgraded
+amdgpu_vm.c: fresh == upgraded
+== 18:11:19 build D
+warnings/errors in D: 0
+bc250_sysmem_frag_max:BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only) (int)
+bc250_sysfrag_capped: (int)
+bc250_sysmem_frag_scope:BC-250: which system-memory updates the cap applies to (1 = only those without a TTM resource, i.e. KFD SVM; 0 = all) (int)
+vm_fragment_size:VM fragment size in bits (4, 5, etc. 4 = 64K (default), Max 9 = 2M) (int)
+== 18:14:03 BUILD-D DONE
