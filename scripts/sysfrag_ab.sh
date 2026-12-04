@@ -4,7 +4,8 @@
 # A/B of the system-memory fragment cap (scripts/apply_sysfrag_cap.py) on one boot: scripts/sysfrag_check.py with
 # amdgpu.bc250_sysmem_frag_max=-1 (stock) and =CAP, N pairs, one fresh process per trial, the order alternating
 # within pairs. A warm-up run first, so MIOpen's one-time tuning of the check's shapes lands in no arm. Stops if the
-# GPU reaches TEMP_MAX millidegrees. Leaves the parameter at its value from before the run.
+# GPU reaches TEMP_MAX millidegrees. Leaves the parameter at its value from before the run. The cap's scope
+# (amdgpu.bc250_sysmem_frag_scope, default 1 = SVM only) is left as it is and recorded in params.before.
 #
 # Usage, as root on the board: [N=8] [CAP=0] [PY=python3] [OUT=dir] [TEMP_MAX=80000] scripts/sysfrag_ab.sh
 set -u

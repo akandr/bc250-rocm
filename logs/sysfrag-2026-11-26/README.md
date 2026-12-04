@@ -157,13 +157,80 @@ cleared stale neighbours, so fragments and partial unmaps still happened; they j
 Why is not known. Run `sysfrag_ab.sh` soon after a boot: a clean stock arm on a board that has been up for days does
 not show the board is unaffected. No kernel lines during any run; GPU 48-52 °C.
 
+## The cap scoped to SVM, 2026-12-04
+
+On akandr's board (kernel 7.2.5, 40 CU, 1500 MHz), right after a boot, `sysfrag_ab.sh` gave stock 6 of 8
+processes / 106 of 1040 batches wrong and cap 0 of 8: it reproduces on a second board and kernel. But there the model
+weights live in GTT, so the cap hit them too (llama-bench, `-fa` on, 3 interleaved passes, output and PPL identical
+in both arms):
+
+| model | pp512 stock → cap | tg128 stock → cap |
+|---|---|---|
+| qwen2.5-1.5B Q4_K_M | 1780 → 1449 | 184 → 176 |
+| qwen3-8B Q8_0 | 415 → 211 | 38.7 → 34.6 |
+| qwen3.6-35B-A3B | 595 → 548 | 72.2 → 66.8 |
+
+His `bc250_sysmem_frag_scope` ([`apply_sysfrag_scope.py`](scope-2026-12-04/apply_sysfrag_scope.py), as posted)
+applies the cap only to updates made without a TTM resource (`params.bc250_no_res = !res` in
+`amdgpu_vm_update_range()`). In 7.3.4 that is the KFD SVM map and unmap (`kfd_svm.c`, both pass `res = NULL`), the
+clearing of freed or PRT ranges (no `AMDGPU_PTE_SYSTEM`) and the single-page fault redirect (no fragment). Buffer
+objects (GTT, userptr) keep stock fragments. That matches the mechanism, not only the benchmark: when a BO mapping is
+split, `amdgpu_vm_bo_clear_mappings()` puts the pieces left on either side back on the invalid list and they are
+rewritten within their own bounds, which is the re-fragmenting the SVM partial unmap lacks. On his board: 6 of 8 → 0
+of 8 wrong, llama-bench within 0.5 % of stock on all three models.
+
+**On this board** ([`scope-2026-12-04/`](scope-2026-12-04/)): his script on top of the cap, built from the fresh tree
+of the validation above (module C, 0 warnings, [`apply_sysfrag_scope.diff`](scope-2026-12-04/apply_sysfrag_scope.diff)),
+booted, and the test started 25 s after boot. Three arms, order rotating per round: stock (`frag_max=-1`), the global
+cap (`frag_max=0`, `scope=0`) and the scoped cap (`frag_max=0`, `scope=1`)
+([`scope_ab.sh`](scope-2026-12-04/scope_ab.sh), output in [`ab/`](scope-2026-12-04/ab/)):
+
+| probe | stock | global cap | scoped cap |
+|---|---|---|---|
+| `sysfrag_check.py`, 8 rounds | 5 of 8 processes, 70 of 1040 batches wrong | 0 of 8 | 0 of 8 |
+| the original loop, exact checksum of each batch on arrival, 8 rounds | 6 of 7 processes wrong (81 wrong batch reads); the 8th aborted, below | 0 of 8 | 0 of 8 |
+| first convolution, GPU against CPU, 4 rounds | 4 of 4 wrong | 0 of 4 | 0 of 4 |
+| 12 repeated inference passes bit-identical, 4 rounds | 4 of 4 differ | 0 of 4 | 0 of 4 |
+| a 6,000-step training run | saved weights sha256 d6804946... | (26 Nov: d6804946...) | d6804946... |
+
+Fragment decisions the cap changed per process (median, `bc250_sysfrag_capped`, which counts only mappings without a
+`pages_addr` array): synthetic check 10,988 global against 3,082 scoped, arrival check 10,239 against 1,960, the
+convolution and inference checks 409,731 against 400,026. So these processes also have buffer-object mappings the
+global cap changed and the scoped one leaves alone, and none of those produced a wrong batch. Speed: the scoped and
+the global cap cost the same on these loops (median per process 6.3 and 6.5 s synthetic, 8.4 and 8.6 s arrival,
+80.0 s convolution in all three arms, 16.8 and 16.9 s inference against 16.5 s stock; train time 208.1 s scoped
+against 202.4 s stock, one pair, as on 26 Nov). Their host memory reaches the GPU through SVM, which the scoped cap
+still covers; the gain is for workloads whose host memory is in buffer objects, as on akandr's board.
+
+One stock-arm process of the arrival check aborted with glibc's `corrupted double-linked list` before it wrote its
+result, so that arm has 7 results. No capped process aborted and the kernel logged nothing then. Why it aborted is not
+known. The one kernel line during the run is `clocksource: Watchdog remote CPU 11 read timed out` (timekeeping).
+
+**As shipped.** [`scripts/apply_sysfrag_cap.py`](../../scripts/apply_sysfrag_cap.py) now adds both parameters, with
+`bc250_sysmem_frag_scope` defaulting to 1, so the boot arguments stay `amdgpu.bc250_sysmem_frag_max=0` and `=0` on
+the scope brings back the global cap. A tree patched by its first version gets only the scope added. On this board it gave
+identical files from the README-only sources and from a tree with the first cap, 0 warnings (module D,
+[`build-d.out`](scope-2026-12-04/build-d.out), [`apply_sysfrag_cap-final.diff`](scope-2026-12-04/apply_sysfrag_cap-final.diff));
+it differs from module C only in the default, the order of the declarations and the comment and description text.
+Booted with that module and run at once, `sysfrag_ab.sh` as shipped with the scope at its default
+([`check-ab-final/`](scope-2026-12-04/check-ab-final/)):
+
+| `bc250_sysmem_frag_max` (scope 1) | processes with a wrong batch | wrong batches |
+|---|---|---|
+| -1 | 8 of 8 | 145 of 1040 |
+| 0 | 0 of 8 | 0 of 1040 |
+
+No kernel lines during the run.
+
 ## What this does not show
 
-One board, one kernel. Why the wrong reads stop after days of uptime is not known. Whether other gfx10.1 parts, or other GPUs whose pageable copies go through SVM with
-fragment PTEs, do the same is not known. The proper fix described above is not built or tested. The cost is
-measured on copy-bound loops only, not on workloads that map large host ranges for long. `llama-bench` was not
-rerun with the cap; its model loads are VRAM and its per-token copies are small, so it is not expected to move, but
-that is not measured.
+Two boards, two kernels (7.3.4 here, 7.2.5 on akandr's). Why the wrong reads stop after days of uptime is not known.
+Whether other gfx10.1 parts, or other GPUs whose pageable copies go through SVM with fragment PTEs, do the same is not
+known. The proper fix described above is not built or tested. The cost is measured on copy-bound loops only, not on
+workloads that map large host ranges for long. The scoped cap leaves buffer-object mappings at stock fragments; the
+reasoning above says they don't leave stale fragments, and no wrong batch came from them here, but no test targets a
+split BO mapping (graphics userspace replacing part of a mapping, sparse binding) directly. llama-bench was measured
+on akandr's board only.
 
 ## Files
 
@@ -182,3 +249,6 @@ that is not measured.
 | `refrag-diagnostic/refrag-applied.diff` | the diagnostic change, as built on top of the cap |
 | `refrag-diagnostic/ab1/` | `scripts/refrag_ab.sh`, N=8, same layout as `check-ab/`, with the refrag counters per process |
 | `validation-2026-12-02/` | the build from a fresh tree and every A/B of the section above; `*.sh` are the drivers that ran them |
+| `scope-2026-12-04/apply_sysfrag_scope.py`, `apply_sysfrag_scope.diff`, `build-c.*` | akandr's scope script as posted, the change it made on top of the cap, and the build of module C |
+| `scope-2026-12-04/scope_ab.sh`, `ab/` | the three-arm test: `run.log`, one JSON line a process per part (`p1` synthetic, `p2` arrival, `p3` convolution + inference), parameters before, kernel lines during |
+| `scope-2026-12-04/build-d.*`, `apply_sysfrag_cap-final.diff`, `check-ab-final/` | the shipped script on both trees, the change it makes, and `sysfrag_ab.sh` as shipped on that module |

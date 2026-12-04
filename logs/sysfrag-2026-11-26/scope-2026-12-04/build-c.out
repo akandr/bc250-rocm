@@ -1,0 +1,19 @@
+== 17:26:53 back to README + cap (drop the refrag diagnostic)
+== 17:26:53 apply_sysfrag_scope.py (twice)
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.h
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c
+patched: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c
+already: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.h
+already: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c
+already: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c
+already: /root/sysfrag-validate/linux-7.3.4/drivers/gpu/drm/amd/amdgpu/amdgpu_vm_pt.c
+== 17:26:53 build C (README + cap + scope)
+warnings/errors in C: 0
+bc250_flush_by_runlist:BC-250: bitmask, rebuild runlist to invalidate TLB: 1=on unmap, 2=on map (default 0) (int)
+bc250_cc_write_mode:BC-250: 0=off 1=probe-SE0SH0 2=clear-SE0SH0 3=clear-all-SAs 4=probe-all-SAs (int)
+bc250_flush_pasid_kiq:BC-250: 0=flush_pasid_uses_kiq=false (ROCm#6313) (int)
+bc250_sysmem_frag_max:BC-250: cap the PTE fragment of system-memory mappings (-1 = stock, 0 = 4 KiB entries only) (int)
+bc250_sysmem_frag_scope:BC-250 experiment: 0 = cap all system-memory PTEs, 1 = only updates without a TTM resource (SVM) (int)
+bc250_sysfrag_capped: (int)
+== 17:29:40 BUILD-C DONE
